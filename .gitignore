@@ -1,0 +1,15 @@
+# Personal progress data and generated files
+*.xlsx
+xl_data.json
+db/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+xlenv/
+
+# Secrets and OS files
+.env
+.env.*
+.DS_Store

@@ -1,0 +1,849 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+</head>
+<body>
+<title>Cloud Gallery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap">
+<style>
+:root{
+  color-scheme:dark;
+  --pitch:#0e281e; --pitch-b:#10301f; --panel:rgba(255,255,255,.055); --panel-2:rgba(255,255,255,.09);
+  --line:rgba(255,255,255,.12); --ink:#eef5f0; --muted:#a2bbad; --gold:#e8bf4f; --gold-ink:#1f1703;
+  --good:#52d38e; --bad:#ff7d6e;
+  --bronze:#c38a5c; --silver:#c5ced8; --goldc:#e8bf4f; --hero:#ab8cff;
+  --display:"Barlow Condensed","Arial Narrow",ui-sans-serif,sans-serif;
+  --body:"Barlow",ui-sans-serif,system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background-color:var(--pitch);background-image:repeating-linear-gradient(90deg,var(--pitch) 0 88px,var(--pitch-b) 88px 176px);color:var(--ink);font:16px/1.5 var(--body);padding:20px 16px 56px;min-height:100vh}
+.wrap{max-width:820px;margin:0 auto;display:grid;gap:22px}
+h1,h2,h3{font-family:var(--display);letter-spacing:.01em;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,8vw,56px);line-height:.95;font-weight:800;text-transform:uppercase}
+h2{font-size:24px;font-weight:700;text-transform:uppercase}
+h3{font-size:19px;font-weight:700}
+.eyebrow{font:700 12px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.muted{color:var(--muted)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn{border:1px solid var(--line);background:var(--panel-2);border-radius:12px;padding:12px 16px;font-weight:700}
+.btn:hover{border-color:rgba(255,255,255,.3)}
+.btn.primary{background:var(--gold);border-color:var(--gold);color:var(--gold-ink)}
+.btn.ghost{background:transparent}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.between{justify-content:space-between}
+
+/* hub */
+.hero-head{display:grid;gap:8px}
+.stats{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:10px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:4px;align-content:start}
+.stat .k{font:700 11px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.stat .v{font:800 38px/1 var(--display);font-variant-numeric:tabular-nums}
+.stat .s{font-size:13px;color:var(--muted)}
+.bar{height:8px;border-radius:8px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:6px}
+.bar>i{display:block;height:100%;background:var(--gold);border-radius:8px;transition:width .5s}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mode{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:6px;align-content:start}
+.mode:hover{border-color:var(--gold)}
+.mode .t{font:800 24px/1 var(--display);text-transform:uppercase}
+.mode .d{font-size:14px;color:var(--muted)}
+.mode.featured{background:var(--gold);color:var(--gold-ink);border-color:var(--gold)}
+.mode.featured .d{color:rgba(31,23,3,.75)}
+.mode[disabled]{opacity:.45;cursor:not-allowed}
+select{font:600 15px var(--body);background:#173a2c;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;width:100%}
+.sets{display:grid;gap:8px}
+.set{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.grade{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;font:800 26px/1 var(--display);background:rgba(255,255,255,.08)}
+.grade.S{background:var(--hero);color:#160c33}.grade.A{background:var(--goldc);color:var(--gold-ink)}.grade.B{background:var(--silver);color:#1a2027}.grade.C{background:var(--bronze);color:#231307}
+.set .name{font-weight:700}
+.set .code{font:600 12px var(--body);color:var(--muted);letter-spacing:.06em}
+.pips{display:flex;gap:3px;flex-wrap:wrap;max-width:210px;justify-content:flex-end}
+.pip{width:9px;height:14px;border-radius:2px;background:rgba(255,255,255,.12)}
+.r1{background:var(--bronze)}.r2{background:var(--silver)}.r3{background:var(--goldc)}.r4{background:var(--hero)}
+.note{font-size:14px;color:var(--muted)}
+.banner{background:linear-gradient(135deg,var(--hero),#6a4fd6);color:#fff;border-radius:14px;padding:16px 18px}
+.banner strong{font:800 22px/1.1 var(--display);text-transform:uppercase;display:block}
+
+/* match */
+.hud{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center}
+.qnum{font:800 22px/1 var(--display);font-variant-numeric:tabular-nums}
+.dots{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}
+.dot{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.14)}
+.dot.ok{background:var(--good)}.dot.no{background:var(--bad)}.dot.now{outline:2px solid var(--gold);outline-offset:2px}
+.score{text-align:right}
+.score .v{font:800 26px/1 var(--display);font-variant-numeric:tabular-nums}
+.mult{display:inline-block;font:800 13px/1 var(--display);padding:4px 7px;border-radius:6px;background:var(--gold);color:var(--gold-ink);margin-left:6px;vertical-align:middle}
+.mult.off{background:rgba(255,255,255,.12);color:var(--muted)}
+.qcard{display:grid;gap:14px}
+.chip{justify-self:start;font:700 12px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 10px}
+.question{font:700 clamp(22px,4vw,28px)/1.2 var(--display);margin:0}
+.opts{display:grid;gap:8px}
+.opt{display:grid;grid-template-columns:32px 1fr;gap:12px;align-items:center;text-align:left;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-weight:600}
+.opt:hover:not([disabled]){border-color:rgba(255,255,255,.35)}
+.opt .l{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;background:rgba(255,255,255,.1);font:800 16px var(--display)}
+.opt[disabled]{cursor:default}
+.opt.correct{border-color:var(--good);background:rgba(82,211,142,.16)}
+.opt.correct .l{background:var(--good);color:#06240f}
+.opt.wrong{border-color:var(--bad);background:rgba(255,125,110,.14)}
+.opt.wrong .l{background:var(--bad);color:#2a0803}
+.opt.dim{opacity:.55}
+.feedback{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:14px}
+.verdict{font:800 26px/1 var(--display);text-transform:uppercase}
+.verdict.ok{color:var(--good)}.verdict.no{color:var(--bad)}
+.tip{background:rgba(232,191,79,.12);border:1px solid rgba(232,191,79,.35);border-radius:10px;padding:10px 12px;font-size:15px}
+.tip b{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.upg{font-weight:700}
+.keys{font-size:12px;color:var(--muted);text-align:center}
+kbd{font:600 11px var(--body);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:1px 5px}
+
+/* results */
+.big{font:800 clamp(64px,14vw,96px)/.9 var(--display);font-variant-numeric:tabular-nums}
+.res-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.upchips{display:flex;flex-wrap:wrap;gap:6px}
+.upchip{font:700 13px/1 var(--body);padding:7px 10px;border-radius:8px;color:#15110a}
+.missed{display:grid;gap:8px}
+.miss{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--bad);border-radius:10px;padding:10px 12px;display:grid;gap:4px}
+.miss .a{font-weight:700;color:var(--good)}
+
+/* gallery */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.pcard{aspect-ratio:3/4;max-width:100%;clip-path:polygon(0 7%,14% 0,86% 0,100% 7%,100% 88%,50% 100%,0 88%);padding:14px 10px 22px;display:grid;grid-template-rows:auto 1fr auto;text-align:center;gap:4px}
+.pcard .pc{font:700 11px/1 var(--body);letter-spacing:.08em;opacity:.75}
+.pcard .pn{font:800 17px/1.05 var(--display);align-self:center;overflow-wrap:anywhere}
+.pcard .pr{font:700 10px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;opacity:.8}
+.pcard.m0{background:rgba(255,255,255,.07);color:var(--muted)}
+.pcard.m1{background:linear-gradient(160deg,#dba77c,#9d6639);color:#241307}
+.pcard.m2{background:linear-gradient(160deg,#eef2f6,#9aa6b3);color:#161c22}
+.pcard.m3{background:linear-gradient(160deg,#fbe08c,#c9971f);color:#221802}
+.pcard.m4{background:linear-gradient(160deg,#cdb9ff,#6f4fe0);color:#12092b}
+.gset{display:grid;gap:10px}
+@media (max-width:640px){
+  .stats{grid-template-columns:1fr 1fr}
+  .stats .stat:first-child{grid-column:1/-1}
+  .modes{grid-template-columns:1fr}
+  .res-stats{grid-template-columns:1fr 1fr 1fr}
+  .pips{max-width:120px}
+  .hud{grid-template-columns:auto 1fr}
+  .hud .dots{grid-column:1/-1;grid-row:2;justify-content:flex-start}
+}
+@media (prefers-reduced-motion:reduce){.bar>i{transition:none}}
+footer{font-size:12px;color:var(--muted)}
+.ready{display:grid;grid-template-columns:220px 1fr;gap:22px;align-items:center}
+.gauge{display:grid;justify-items:center;gap:2px}
+.gauge svg{width:100%;max-width:220px;height:auto;overflow:visible}
+.gauge .track{fill:none;stroke:rgba(255,255,255,.12);stroke-width:14;stroke-linecap:round}
+.gauge .val{fill:none;stroke-width:14;stroke-linecap:round;transition:stroke-dasharray .6s}
+.gauge .pct{font:800 44px/1 var(--display);font-variant-numeric:tabular-nums;margin-top:-58px}
+.gauge .lab{font:800 17px/1 var(--display);text-transform:uppercase;letter-spacing:.04em}
+.doms{display:grid;gap:10px}
+.dom{display:grid;gap:4px}
+.dom .top{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.dom .top b{font-weight:700}
+.dom .top span{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dom .bar{margin-top:0}
+.gap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:12px;margin-top:4px}
+.practice{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
+.practice input{width:80px;font:600 15px var(--body);background:#173a2c;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+@media (max-width:640px){.ready{grid-template-columns:1fr}}
+.gauge .sub{font-size:13px;color:var(--muted)}
+.gauge .tick{stroke:var(--ink);stroke-width:2;opacity:.7}
+.gauge .tickl{fill:var(--muted);font:700 9px var(--body)}
+.checks{display:grid;gap:6px}
+.check{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start;font-size:15px}
+.check i{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font:800 14px/1 var(--display);font-style:normal;background:rgba(255,255,255,.1);color:var(--muted)}
+.check.done i{background:var(--good);color:#06240f}
+.check span b{font-weight:700}
+.modes{grid-template-columns:repeat(2,1fr)}
+.mockbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--pitch);padding-block:10px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+.timer{font:800 28px/1 var(--display);font-variant-numeric:tabular-nums}
+.timer.low{color:var(--bad)}
+.opt.sel{border-color:var(--gold);background:rgba(232,191,79,.14)}
+.opt.sel .l{background:var(--gold);color:var(--gold-ink)}
+.navgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(36px,1fr));gap:5px}
+.nq{height:34px;border-radius:7px;border:1px solid var(--line);background:var(--panel);font:700 13px var(--body);font-variant-numeric:tabular-nums;padding:0}
+.nq.done{background:rgba(255,255,255,.18)}
+.nq.flag{border-color:var(--gold);color:var(--gold)}
+.nq.cur{outline:2px solid var(--ink);outline-offset:1px}
+.btn.flagged{border-color:var(--gold);color:var(--gold)}
+.confirm{display:grid;gap:10px;border:1px solid var(--gold);border-radius:12px;padding:14px;background:rgba(232,191,79,.08)}
+.miss .yours{color:var(--bad);font-weight:600}
+@media (prefers-reduced-motion:reduce){.gauge .val{transition:none}}
+</style>
+
+<div class="wrap">
+  <!-- HUB -->
+  <section id="hub" class="wrap" style="gap:22px">
+    <div class="hero-head">
+      <span class="eyebrow">CLF-C02 study game</span>
+      <h1>Cloud Gallery</h1>
+      <p class="muted" style="margin:0;max-width:60ch">Answer exam-style questions to collect all <span id="cardCount">every</span> AWS cards, covering every topic on the exam. Cards go Bronze → Silver → Gold → Hero. Your exam readiness is measured separately, from first-try accuracy and mock exams.</p>
+    </div>
+    <div id="banner"></div>
+    <section class="panel" style="display:grid;gap:14px" aria-labelledby="readyTitle">
+      <div class="row between"><h2 id="readyTitle">Exam readiness</h2><span class="note">Pass line 70% · target 80%</span></div>
+      <div class="ready">
+        <div class="gauge">
+          <svg viewBox="0 0 140 84" aria-hidden="true"><path class="track" d="M15 70 A55 55 0 0 1 125 70" pathLength="100"/><path class="val" id="gVal" d="M15 70 A55 55 0 0 1 125 70" pathLength="100" stroke-dasharray="0 100"/><g id="gTicks"></g></svg>
+          <div class="pct" id="gPct">–</div>
+          <div class="sub">Predicted exam score</div>
+          <div class="lab" id="gLab"></div>
+        </div>
+        <div class="doms" id="doms"></div>
+      </div>
+      <div class="checks" id="checks" aria-label="Ready to book checklist"></div>
+      <div class="gap"><span id="gapText"></span><button class="btn" id="gapBtn">Train it</button></div>
+      <div class="practice"><label for="practiceIn">Took an official practice exam? Enter your score:</label><input id="practiceIn" type="number" min="0" max="100" inputmode="numeric"><span>%</span><button class="btn" id="practiceBtn" style="padding:8px 12px">Save</button><span class="muted" id="practiceNote"></span></div>
+      <p class="note" style="margin:0">How it's calculated: only your first answer to each card each day counts, since that's what you actually remember. Each card keeps its most recent first-try result. Domains are weighted like the real exam (24 / 30 / 34 / 12). Replaying cards the same day, card levels and XP don't change this score.</p>
+    </section>
+    <div class="stats">
+      <div class="stat">
+        <span class="k">Gallery level</span>
+        <span class="v" id="lvl">1</span>
+        <div class="bar"><i id="lvlBar" style="width:0"></i></div>
+        <span class="s" id="lvlNext"></span>
+      </div>
+      <div class="stat"><span class="k">Day streak</span><span class="v" id="streak">0</span><span class="s" id="streakNote"></span></div>
+      <div class="stat"><span class="k">Total XP</span><span class="v" id="xp">0</span><span class="s" id="matches"></span></div>
+      <div class="stat"><span class="k">Best match</span><span class="v" id="best">0</span><span class="s">out of 2,000</span></div>
+    </div>
+    <div class="wrap" style="gap:10px">
+      <h2>Pick a match</h2>
+      <div class="modes">
+        <button class="mode featured" id="quickBtn"><span class="t">Quick match</span><span class="d">10 questions covering all 4 exam domains, including 2 from Billing & Support, weighted toward your weakest cards.</span></button>
+        <button class="mode" id="weakBtn"><span class="t">Weak spots</span><span class="d" id="weakDesc">Only cards you've missed.</span></button>
+        <div class="mode" style="cursor:default"><span class="t">Topic training</span>
+          <label class="d" for="topicSel">Up to 10 questions from one topic.</label>
+          <select id="topicSel"></select>
+          <button class="btn" id="topicBtn">Kick off</button>
+        </div>
+        <button class="mode" id="mockBtn"><span class="t" id="mockTitle">Mock exam</span><span class="d" id="mockDesc">65 questions in 90 minutes, weighted like the real exam. No answers until you submit. Card levels and XP don't change.</span></button>
+      </div>
+      <p class="note">Each card can level up once per day. Card levels are for the game; they don't affect your exam readiness.</p>
+    </div>
+    <div class="wrap" style="gap:10px">
+      <div class="row between"><h2>Your sets</h2><button class="btn ghost" id="galleryBtn">View all cards</button></div>
+      <div class="sets" id="sets"></div>
+    </div>
+    <footer class="row between"><span id="syncNote">Progress saved in this browser.</span><button class="btn ghost" id="resetBtn" style="padding:8px 12px;font-size:13px">Reset progress</button></footer>
+  </section>
+
+  <!-- MATCH -->
+  <section id="match" class="wrap" hidden>
+    <div class="hud">
+      <span class="qnum" id="qnum">Q1/10</span>
+      <div class="dots" id="dots"></div>
+      <div class="score"><span class="v" id="mscore">0</span><span class="mult off" id="mult">x1</span></div>
+    </div>
+    <div class="panel qcard">
+      <span class="chip" id="qtopic"></span>
+      <p class="question" id="qtext"></p>
+      <div class="opts" id="opts"></div>
+      <div class="feedback" id="fb" hidden>
+        <span class="verdict" id="verdict"></span>
+        <div><span class="muted">Answer: </span><strong id="fbAns"></strong></div>
+        <p style="margin:0" id="fbDetail"></p>
+        <div class="tip" id="fbTip"><b>Exam tip</b><span id="fbTipText"></span></div>
+        <span class="upg" id="fbUpg"></span>
+        <div class="row between"><button class="btn ghost" id="endBtn">End match</button><button class="btn primary" id="nextBtn">Next question</button></div>
+      </div>
+    </div>
+    <p class="keys"><kbd>1</kbd>–<kbd>4</kbd> answer · <kbd>Enter</kbd> next</p>
+  </section>
+
+  <!-- RESULTS -->
+  <section id="results" class="wrap" hidden>
+    <div class="hero-head"><span class="eyebrow" id="rEyebrow">Full time</span><div class="big" id="rScore">0</div><span class="muted">points this match</span></div>
+    <div id="rLevelUp"></div>
+    <div class="panel row between" id="rReady"></div>
+    <div class="res-stats">
+      <div class="stat"><span class="k">Correct</span><span class="v" id="rCorrect">0</span></div>
+      <div class="stat"><span class="k">Best streak</span><span class="v" id="rStreak">0</span></div>
+      <div class="stat"><span class="k">Gallery level</span><span class="v" id="rLvl">1</span></div>
+    </div>
+    <div class="wrap" style="gap:8px" id="rUpWrap"><h3>Cards upgraded</h3><div class="upchips" id="rUps"></div></div>
+    <div class="wrap" style="gap:8px" id="rMissWrap"><h3>Review what you missed</h3><div class="missed" id="rMiss"></div></div>
+    <div class="panel" id="legPanel" hidden style="display:grid;gap:10px"><div><h3 style="margin-bottom:4px">Second leg</h3><span class="muted" id="legDesc"></span></div><button class="btn primary" id="legBtn" style="justify-self:start">Play second leg</button></div>
+    <div class="row"><button class="btn" id="againBtn">Play again</button><button class="btn" id="hubBtn">Back to hub</button></div>
+  </section>
+
+  <!-- MOCK EXAM -->
+  <section id="mock" class="wrap" hidden>
+    <div class="mockbar">
+      <div><span class="eyebrow">Mock exam</span><div class="qnum" id="mkNum">Question 1 of 65</div></div>
+      <div class="muted" id="mkDone">0 answered</div>
+      <div class="timer" id="mkTimer" aria-live="off">90:00</div>
+    </div>
+    <div class="panel qcard">
+      <p class="question" id="mkText"></p>
+      <div class="opts" id="mkOpts"></div>
+      <div class="row between">
+        <button class="btn" id="mkPrev">← Back</button>
+        <button class="btn" id="mkFlag">Flag for review</button>
+        <button class="btn primary" id="mkNext">Next →</button>
+      </div>
+    </div>
+    <div class="wrap" style="gap:8px">
+      <h3>All questions</h3>
+      <div class="navgrid" id="mkGrid"></div>
+      <p class="note" style="margin:0">Answered questions are filled in. Flagged ones are outlined in gold.</p>
+    </div>
+    <div class="confirm" id="mkConfirm" hidden><span id="mkConfirmText"></span><div class="row"><button class="btn primary" id="mkConfirmYes">Submit exam</button><button class="btn" id="mkConfirmNo">Keep working</button></div></div>
+    <div class="row between"><button class="btn ghost" id="mkExit">Save and exit (timer keeps running)</button><button class="btn primary" id="mkSubmit">Submit exam</button></div>
+    <p class="keys"><kbd>1</kbd>–<kbd>4</kbd> answer · <kbd>←</kbd> <kbd>→</kbd> move · <kbd>F</kbd> flag</p>
+  </section>
+
+  <!-- MOCK RESULTS -->
+  <section id="mockres" class="wrap" hidden>
+    <div class="hero-head"><span class="eyebrow">Mock exam result</span><div class="big" id="mrPct">0%</div><span id="mrVerdict"></span></div>
+    <div class="res-stats">
+      <div class="stat"><span class="k">Correct</span><span class="v" id="mrCorrect">0</span></div>
+      <div class="stat"><span class="k">Time used</span><span class="v" id="mrTime">0</span></div>
+      <div class="stat"><span class="k">Unanswered</span><span class="v" id="mrBlank">0</span></div>
+    </div>
+    <div class="panel doms" id="mrDoms"></div>
+    <div class="wrap" style="gap:8px" id="mrMissWrap"><h3>Review what you missed</h3><div class="missed" id="mrMiss"></div></div>
+    <div class="row"><button class="btn primary" id="mrHub">Back to hub</button></div>
+  </section>
+
+  <!-- GALLERY -->
+  <section id="gallery" class="wrap" hidden>
+    <div class="row between"><h2>All cards</h2><button class="btn" id="gBack">Back to hub</button></div>
+    <p class="note" style="margin:0">Unseen cards stay face-down until you answer them right once.</p>
+    <div id="gsets" class="wrap"></div>
+  </section>
+</div>
+
+<script>
+const TOPICS={
+ "1.1":"Cloud benefits","1.2":"Well-Architected","1.3":"Migration","1.4":"Cloud economics",
+ "2.1":"Shared responsibility","2.2":"Governance & compliance","2.3":"Access management","2.4":"Security services",
+ "3.1":"Deploy & connect","3.2":"Global infrastructure","3.3":"Compute","3.4":"Databases","3.5":"Networking",
+ "3.6":"Storage","3.7":"AI/ML & analytics","3.8":"Other services",
+ "4.1":"Pricing models","4.2":"Billing tools","4.3":"Support plans"
+};
+// C(topic, question, answer, [3 wrong options], explanation, exam tip, short gallery name)
+const C=(t,q,a,w,d,x,n)=>({t,q,a,w,d,x,n});
+const CARDS=[
+C("2.4","Which service protects your applications from DDoS attacks?","AWS Shield",["AWS WAF","Amazon GuardDuty","Amazon Inspector"],"Shield Standard is free and on automatically for every account. Shield Advanced is paid and adds a 24/7 response team plus cost protection if an attack spikes your bill.","DDoS = Shield. SQL injection or cross-site scripting = WAF."),
+C("2.4","Which service blocks SQL injection and cross-site scripting by filtering web requests?","AWS WAF",["AWS Shield","Network ACL","Amazon Macie"],"A web application firewall. Rules allow or block HTTP/HTTPS requests by IP, country, headers or attack pattern. It attaches to CloudFront, Application Load Balancers and API Gateway.","WAF protects web apps at layer 7. It doesn't replace security groups."),
+C("2.4","Which service watches your account's logs and uses machine learning to flag threats like crypto-mining or stolen credentials?","Amazon GuardDuty",["Amazon Inspector","Amazon Detective","AWS Config"],"Continuously analyzes CloudTrail events, VPC Flow Logs and DNS logs. One click to turn on, no agents to install.","GuardDuty = threat detection (something bad is happening). Inspector = vulnerability scanning (your software has holes)."),
+C("2.4","Which service automatically scans EC2 instances, container images and Lambda functions for known software vulnerabilities?","Amazon Inspector",["Amazon GuardDuty","AWS Trusted Advisor","Amazon Macie"],"Checks for CVEs and unintended network exposure, and gives each finding a risk score.","Keywords: vulnerabilities, CVEs, missing patches."),
+C("2.4","Which service discovers sensitive data like credit card numbers or personal information stored in S3?","Amazon Macie",["Amazon Inspector","Amazon GuardDuty","AWS Artifact"],"Uses machine learning and pattern matching to find and classify PII in S3, and flags buckets that are public or unencrypted.","Memory trick: Macie only cares about S3 and sensitive data."),
+C("2.4","Which service gives you one dashboard that collects findings from GuardDuty, Inspector and Macie and checks accounts against security best practices?","AWS Security Hub",["Amazon Detective","AWS Trusted Advisor","AWS Config"],"Aggregates and prioritizes security findings across accounts and runs automated checks against standards like CIS AWS Foundations.","Keywords: single view, aggregate, central dashboard for security findings."),
+C("2.4","GuardDuty flagged something suspicious. Which service helps you investigate the root cause with visual graphs of related activity?","Amazon Detective",["Amazon GuardDuty","AWS Security Hub","AWS CloudTrail"],"Automatically links log data so you can see who did what, from where, and when.","GuardDuty finds it. Detective investigates it."),
+C("2.4","Which service lets you create and control the encryption keys used to encrypt data in S3, EBS and RDS?","AWS KMS",["AWS CloudHSM","AWS Secrets Manager","AWS Certificate Manager"],"AWS Key Management Service: managed encryption keys that integrate with most AWS services. Every key use is logged in CloudTrail.","If the question stresses dedicated hardware only you control, the answer is CloudHSM instead."),
+C("2.4","A company must keep its encryption keys on dedicated hardware security modules that only it controls. Which service fits?","AWS CloudHSM",["AWS KMS","AWS Secrets Manager","AWS Certificate Manager"],"Single-tenant hardware security modules in the AWS Cloud. You manage the keys, and AWS can't access them.","KMS is the default for encryption keys. CloudHSM only for dedicated hardware or full customer control."),
+C("2.4","Which service stores database passwords and API keys and can rotate them automatically?","AWS Secrets Manager",["AWS KMS","AWS Certificate Manager","Amazon Macie"],"Apps fetch secrets at runtime instead of hardcoding them. Built-in automatic rotation for RDS and other databases.","Systems Manager Parameter Store can hold secrets too, but if the question says automatic rotation, pick Secrets Manager."),
+C("2.4","Which service provides free public SSL/TLS certificates for your website and renews them automatically?","AWS Certificate Manager",["AWS KMS","AWS Secrets Manager","AWS CloudHSM"],"ACM provisions and renews certificates for load balancers, CloudFront and API Gateway.","Keywords: HTTPS, SSL/TLS certificate, encryption in transit for a website."),
+C("2.4","Which firewall works at the instance level, is stateful, and supports allow rules only?","Security group",["Network ACL","AWS WAF","AWS Shield"],"Attached to EC2 instances and other resources. Stateful means return traffic is allowed automatically. By default all inbound is denied and all outbound is allowed.","Security group = instance level, stateful, allow rules only."),
+C("2.4","Which firewall works at the subnet level, is stateless, and supports both allow and deny rules?","Network ACL",["Security group","AWS WAF","AWS Firewall Manager"],"Evaluates numbered rules in order for traffic entering and leaving a subnet. Stateless means return traffic must be allowed explicitly.","Need to block one specific IP address? A network ACL can deny it; a security group can't."),
+C("2.4","Which service centrally manages WAF rules, Shield Advanced and security groups across every account in an organization?","AWS Firewall Manager",["AWS Security Hub","AWS Organizations","AWS Control Tower"],"Applies firewall policies across all accounts in AWS Organizations, including new accounts as they're added.","Keywords: centrally, across accounts, firewall rules."),
+C("2.4","AWS resources are being used to send spam or attack your website. Who do you report it to?","AWS Trust & Safety team",["AWS Support (Basic plan)","AWS Security Hub","Your Technical Account Manager"],"Also called the AWS abuse team. Report spam, port scanning, DDoS or malware hosting through the AWS abuse form.","Abuse reports go to Trust & Safety, not AWS Support.","Trust & Safety"),
+
+C("2.3","Which is a best practice for the AWS root user?","Turn on MFA and don't create access keys for it",["Use it for daily admin work","Share it with your IT team for emergencies","Create access keys for it to use with the CLI"],"Do daily work with IAM users or IAM Identity Center. Lock the root credentials away and use root only for tasks that require it.","First thing to do on a new account: enable MFA on the root user.","Root user safety"),
+C("2.3","Which task can ONLY the root user perform?","Change the AWS Support plan",["Create an IAM user","Launch an EC2 instance","Turn on CloudTrail"],"Other root-only tasks: closing the account, changing the account name or root email, and restoring IAM access if admins are locked out.","Even an IAM user with AdministratorAccess can't do root-only tasks.","Root-only tasks"),
+C("2.3","An EC2 instance needs to read from an S3 bucket. What's the secure way to give it permission?","Attach an IAM role to the instance",["Save access keys on the instance","Create an IAM user for the instance","Make the S3 bucket public"],"Roles give temporary credentials that rotate automatically, so nothing is stored on the server.","When an AWS service needs access to another service, the answer is a role.","IAM roles"),
+C("2.3","Twenty developers need the same permissions. What's the easiest way to manage them?","Put them in an IAM group and attach the policy to it",["Attach the policy to each user one at a time","Share one IAM user between them","Give them the root user login"],"Everyone in the group inherits its permissions. Change the policy once and everyone gets the change.","Groups hold users only. A group can't contain another group.","IAM groups"),
+C("2.3","One IAM policy allows an action and another explicitly denies it. What happens?","The action is denied",["The action is allowed","Whichever policy is newer wins","AWS asks the root user to decide"],"IAM policies are JSON documents with Effect, Action and Resource. Everything is denied by default until something allows it.","Order: explicit deny beats explicit allow, which beats the default deny.","Explicit deny"),
+C("2.3","What does the principle of least privilege mean?","Grant only the permissions needed for the job",["Give everyone read-only access","Give admins full access to everything","Use as few IAM users as possible"],"Start minimal and add permissions only when needed. IAM Access Analyzer helps find unused access.","An answer that grants AdministratorAccess to fix a narrow problem is wrong.","Least privilege"),
+C("2.3","Employees need one sign-in to reach multiple AWS accounts and business apps. Which service?","AWS IAM Identity Center",["Amazon Cognito","AWS Organizations","IAM groups"],"Formerly AWS SSO. Central workforce single sign-on across accounts, and it can connect to Active Directory or Okta.","Identity Center = your employees. Cognito = your app's customers."),
+C("2.3","A mobile app needs sign-up and sign-in for millions of customers, including login with Google. Which service?","Amazon Cognito",["AWS IAM Identity Center","IAM users","AWS Organizations"],"User pools handle sign-up and sign-in. Identity pools give app users temporary AWS credentials.","Keywords: app users, customers, web or mobile sign-in."),
+C("2.3","What are IAM access keys used for?","Programmatic access from the CLI, SDKs or tools like Terraform",["Signing in to the AWS Management Console","Encrypting data in S3","Connecting to EC2 over SSH"],"An access key ID plus a secret access key. Never share or hardcode them, rotate them, and prefer roles when possible.","Console = password plus MFA. CLI and SDKs = access keys. SSH uses key pairs.","Access keys"),
+C("2.3","What does MFA add to an AWS sign-in?","A second proof of identity on top of the password",["Encryption for your data at rest","A backup password if you forget yours","Permission to use the root user"],"AWS supports passkeys and FIDO security keys, authenticator apps, and hardware TOTP tokens.","Enable MFA on the root user and every IAM user who signs in to the console.","MFA"),
+C("2.3","Which IAM feature lists every user in the account with the status of their passwords, access keys and MFA?","IAM credential report",["AWS CloudTrail","IAM Access Analyzer","AWS Config"],"A downloadable CSV used to audit credential hygiene.","Keywords: audit, list all users, credential status."),
+
+C("2.2","Who deleted the production S3 bucket, and when? Which service answers this?","AWS CloudTrail",["AWS Config","Amazon CloudWatch","Amazon GuardDuty"],"Records API calls: who made them, when, and from which IP. Event history keeps 90 days; create a trail to keep logs longer in S3.","CloudTrail = who did what."),
+C("2.2","Which service records how resources are configured over time and checks them against rules like “every S3 bucket must be encrypted”?","AWS Config",["AWS CloudTrail","Amazon CloudWatch","AWS Trusted Advisor"],"Keeps a history of configuration changes and flags resources that break your compliance rules.","CloudTrail = who changed it. Config = what it looked like before and after, and whether it's compliant."),
+C("2.2","Which service collects metrics and logs and sends an alarm when CPU usage goes above 80%?","Amazon CloudWatch",["AWS CloudTrail","AWS Config","AWS Health Dashboard"],"Monitoring for performance and operations: metrics, dashboards, alarms and logs.","CloudWatch = performance. CloudTrail = API activity."),
+C("2.2","An auditor asks for AWS's SOC 2 and PCI DSS compliance reports. Where do you get them?","AWS Artifact",["AWS Audit Manager","AWS Config","AWS Security Hub"],"Self-service portal for AWS's compliance reports and agreements like the HIPAA BAA.","Artifact = AWS's own compliance documents. Audit Manager = evidence about your workloads."),
+C("2.2","Which service continuously collects evidence from your AWS usage to prepare for your own audits?","AWS Audit Manager",["AWS Artifact","AWS CloudTrail","AWS Trusted Advisor"],"Maps your AWS activity to frameworks like PCI DSS or GDPR and builds audit-ready reports.","Keywords: collect evidence, prepare for an audit."),
+C("2.2","The company wants to stop every account in the organization from using a certain Region, even admins. What do you use?","Service control policies (SCPs)",["IAM groups","Security groups","AWS Config rules"],"SCPs in AWS Organizations set the maximum permissions for accounts or OUs, including each member account's root user.","SCPs never grant permissions. They only limit.","SCPs"),
+C("2.2","Which service manages many AWS accounts centrally, with one combined bill?","AWS Organizations",["AWS Control Tower","AWS IAM Identity Center","AWS Cost Explorer"],"Group accounts into OUs, apply SCPs, and use consolidated billing to share volume discounts.","Keywords: multiple accounts, consolidated billing."),
+C("2.2","Which service quickly sets up a secure multi-account environment with built-in guardrails?","AWS Control Tower",["AWS Organizations","AWS Config","AWS Systems Manager"],"Builds a landing zone on top of Organizations with preconfigured controls and automated account setup.","Organizations is the building block. Control Tower is the automated setup on top."),
+C("2.2","Data on an EBS volume is protected with a KMS key. What kind of encryption is this?","Encryption at rest",["Encryption in transit","Client-side hashing","TLS encryption"],"At rest = stored data (S3, EBS, RDS), usually with KMS. In transit = data moving over the network, using TLS/HTTPS.","Turning on and configuring encryption is the customer's job under shared responsibility.","At rest vs. in transit"),
+
+C("1.3","Which list shows the six perspectives of the AWS Cloud Adoption Framework (CAF)?","Business, People, Governance, Platform, Security, Operations",["Plan, Build, Test, Deploy, Monitor, Retire","Cost, Performance, Security, Reliability, Scale, Speed","Compute, Storage, Network, Database, Security, Billing"],"The first three are business capabilities. The last three are technical capabilities.","Memory trick: B-P-G, then P-S-O.","CAF perspectives"),
+C("1.3","Which is a business outcome of cloud adoption listed in the AWS CAF?","Reduced business risk",["Fewer employees needed","Guaranteed 100% uptime","No more security responsibilities"],"The four CAF outcomes: reduced business risk, improved ESG performance, increased revenue, and increased operational efficiency.","ESG = environmental, social and governance.","CAF outcomes"),
+C("1.3","Which list names migration strategies from the 7 Rs?","Rehost, Replatform, Refactor",["Rewrite, Reboot, Restore","Replicate, Reserve, Resize","Redeploy, Rebalance, Recover"],"All 7: Retire, Retain, Rehost, Relocate, Repurchase, Replatform, Refactor.","Least to most effort: retire/retain, rehost/relocate, repurchase, replatform, refactor.","The 7 Rs"),
+C("1.3","Move servers to EC2 exactly as they are, with no changes. Which migration strategy?","Rehost",["Replatform","Refactor","Repurchase"],"Lift and shift. The fastest way to migrate; AWS Application Migration Service automates it.","No changes at all = rehost."),
+C("1.3","Move an app to AWS but swap its self-managed database for Amazon RDS, without changing core code. Which strategy?","Replatform",["Rehost","Refactor","Relocate"],"Lift, tinker and shift: a few cloud optimizations without major code changes.","Small tweaks = replatform. Big redesign = refactor."),
+C("1.3","Drop the on-premises CRM and switch to a SaaS product like Salesforce. Which strategy?","Repurchase",["Replatform","Retire","Rehost"],"Drop and shop: move to a different product, usually on a SaaS license.","Keywords: replace with a new product, SaaS."),
+C("1.3","Redesign a monolithic app into serverless microservices. Which strategy?","Refactor",["Replatform","Rehost","Repurchase"],"Re-architect. The most effort up front, but the biggest cloud benefit.","Keywords: re-architect, cloud-native, microservices."),
+C("1.3","Some apps aren't ready to move and will stay on premises for now. Which strategy?","Retain",["Retire","Relocate","Rehost"],"Retain = keep it where it is for now. Retire = shut it down completely.","Retain is also called revisit: you come back to it later."),
+C("1.3","Move a whole VMware environment to AWS without buying hardware or changing apps. Which strategy?","Relocate",["Rehost","Replatform","Retain"],"Moves infrastructure at the hypervisor level, for example with VMware Cloud on AWS.","Keywords: VMware, hypervisor, no app changes."),
+C("1.3","A company must move 80 TB of data, but its internet connection would take months. Which service?","AWS Snowball Edge",["AWS Direct Connect","AWS DataSync","AWS Storage Gateway"],"A rugged device AWS ships to you. Load the data, ship it back, and AWS loads it into S3.","Keywords: huge data, limited bandwidth, offline transfer."),
+C("1.3","Which service migrates a database to AWS while the source database keeps running?","AWS Database Migration Service",["AWS Snowball Edge","AWS Application Migration Service","AWS Backup"],"DMS keeps the source running during migration. Use the Schema Conversion Tool when switching engines.","Keywords: migrate database, minimal downtime.","AWS DMS"),
+
+C("3.1","Which set lists the ways to access and manage AWS services?","Management Console, CLI, SDKs and infrastructure as code",["The console only; everything else needs AWS Support","SSH into AWS's own servers","Email requests to AWS Support"],"Console = web browser. CLI = terminal. SDKs = code in languages like Python. IaC = templates such as CloudFormation or Terraform.","Programmatic access uses access keys. The console uses a password.","Ways to access AWS"),
+C("3.1","Which service lets you define infrastructure in JSON or YAML templates and deploy it the same way every time?","AWS CloudFormation",["AWS Elastic Beanstalk","AWS Systems Manager","AWS Config"],"AWS's native infrastructure as code. Resources are created together as a stack.","AWS's version of what Terraform does."),
+C("3.1","A developer wants to upload code and have AWS handle servers, load balancing and scaling. Which service?","AWS Elastic Beanstalk",["AWS CloudFormation","Amazon EC2","AWS Systems Manager"],"Platform as a service: you provide the code, and it provisions and manages the environment.","Keywords: just upload code, don't want to manage infrastructure."),
+C("3.1","A company needs a private, dedicated connection from its data center to AWS that avoids the public internet. Which service?","AWS Direct Connect",["AWS Site-to-Site VPN","Amazon CloudFront","AWS Client VPN"],"Consistent performance and lower data transfer costs. Setup takes weeks.","Direct Connect is private but not encrypted by default. Site-to-Site VPN is encrypted over the internet."),
+C("3.1","A company needs an encrypted connection from its office network to a VPC, working today. Which service?","AWS Site-to-Site VPN",["AWS Direct Connect","AWS Client VPN","Amazon Route 53"],"Encrypted IPsec tunnels over the public internet. Quick and cheap to set up.","Client VPN = individual laptops. Site-to-Site VPN = whole networks."),
+C("3.1","Legacy apps stay in the company's data center while new apps run in AWS, connected together. Which deployment model?","Hybrid",["Cloud (all-in)","On-premises (private cloud)","Multi-Region"],"The three models: cloud (all in AWS), hybrid (cloud connected to on premises), and on-premises (private cloud).","Mix of on premises and cloud = hybrid.","Deployment models"),
+C("3.1","Which service lets you patch and run commands on a fleet of EC2 instances, and open a shell without SSH ports?","AWS Systems Manager",["AWS CloudFormation","AWS Config","Amazon Inspector"],"An operations hub: Patch Manager, Run Command, Session Manager and Parameter Store.","Keywords: manage a fleet, patching, no SSH."),
+
+C("3.2","What is an AWS Region?","A geographic area with multiple isolated Availability Zones",["A single data center","A caching site for CloudFront","A group of AWS accounts"],"Each Region is independent, and data doesn't leave a Region unless you move it.","Regions contain AZs. AZs contain data centers.","Regions"),
+C("3.2","Which factor should drive your choice of AWS Region?","Data residency laws and latency to your users",["How many IAM users you have","Which support plan you're on","How many S3 buckets you have"],"The four factors: compliance and data residency, latency to users, which services are available, and price.","Remember: compliance, latency, services, price.","Choosing a Region"),
+C("3.2","What is an Availability Zone?","One or more data centers with redundant power and networking",["A single server rack","A country where AWS operates","An edge location for caching"],"AZs in a Region are physically separated so one outage doesn't take down the others, but close enough for fast links.","Deploy across multiple AZs for high availability.","Availability Zones"),
+C("3.2","An app must keep running if one data center fails. What's the simplest design?","Deploy across multiple Availability Zones",["Use one AZ with bigger instances","Use a single edge location","Buy the Business support plan"],"Multi-AZ = high availability. Multi-Region = disaster recovery if a whole Region goes down.","A single AZ is never the highly available answer.","Multi-AZ"),
+C("3.2","What are edge locations mainly used for?","Caching content near users with CloudFront",["Running RDS databases","Storing S3 Glacier archives","Hosting IAM users"],"Also used for Route 53 DNS. There are many more edge locations than Regions.","Keywords: low latency for global users, content delivery.","Edge locations"),
+C("3.2","A company needs single-digit millisecond latency for users in one large city far from any Region. Which option?","AWS Local Zones",["AWS Wavelength","AWS Outposts","Amazon CloudFront"],"Extensions of a Region placed in metro areas, running compute and storage near users.","Keywords: specific city, ultra-low latency."),
+C("3.2","Which option runs AWS compute inside telecom 5G networks for ultra-low-latency mobile apps?","AWS Wavelength",["AWS Local Zones","AWS Outposts","AWS Direct Connect"],"Wavelength Zones sit in carriers' data centers at the edge of the 5G network.","Keyword: 5G."),
+C("3.2","A company wants AWS services running on AWS-managed hardware inside its own data center. Which option?","AWS Outposts",["AWS Local Zones","AWS Storage Gateway","AWS Wavelength"],"AWS installs and manages racks of hardware on premises, with the same APIs as the cloud.","On premises + AWS services = Outposts."),
+
+C("3.6","What kind of storage is Amazon S3?","Object storage",["Block storage","File storage","In-memory cache"],"Objects in buckets, designed for 99.999999999% (11 nines) durability. Used for backups, websites, data lakes and logs.","S3 isn't a disk you install an operating system on.","S3 basics"),
+C("3.6","Data is accessed often and needs millisecond access. Which S3 storage class?","S3 Standard",["S3 Glacier Deep Archive","S3 One Zone-IA","S3 Glacier Flexible Retrieval"],"The default class. Highest storage price, but no retrieval fee.","Frequent access = Standard."),
+C("3.6","The access pattern is unknown or changes over time. Which S3 storage class?","S3 Intelligent-Tiering",["S3 Standard","S3 Standard-IA","S3 Glacier Instant Retrieval"],"Automatically moves objects between tiers based on use, for a small monitoring fee.","Keywords: unknown or unpredictable access."),
+C("3.6","Data is rarely accessed but must be available immediately, and it can't be easily recreated. Which S3 storage class?","S3 Standard-IA",["S3 Glacier Deep Archive","S3 Standard","S3 Glacier Flexible Retrieval"],"Standard-Infrequent Access: cheaper to store than Standard, but each retrieval costs a fee. Stored across multiple AZs.","Data you can recreate and want even cheaper = S3 One Zone-IA."),
+C("3.6","Data must be kept 7 years for compliance and will almost never be read. What's the cheapest S3 storage class?","S3 Glacier Deep Archive",["S3 Standard-IA","S3 Glacier Instant Retrieval","S3 Intelligent-Tiering"],"Glacier tiers: Instant Retrieval (milliseconds), Flexible Retrieval (minutes to hours), Deep Archive (within 12 hours, cheapest).","Cheapest + rarely or never read = Deep Archive."),
+C("3.6","How do you automatically move S3 objects to cheaper storage classes as they age, then delete them?","S3 Lifecycle policies",["S3 Versioning","S3 Cross-Region Replication","AWS Backup"],"Example: Standard for 30 days, then Standard-IA, then Glacier at 90 days, then delete after 7 years.","Keywords: automatically transition, expire."),
+C("3.6","Which storage acts as a virtual hard drive for one EC2 instance and keeps its data when the instance stops?","Amazon EBS",["Amazon EFS","Amazon S3","Instance store"],"Elastic Block Store lives in one AZ. Back it up with snapshots, which are stored in S3.","Block storage for a single instance = EBS."),
+C("3.6","Hundreds of Linux EC2 instances need to read and write the same files at once. Which service?","Amazon EFS",["Amazon EBS","Amazon S3 Glacier","Instance store"],"Elastic File System: a managed shared file system that grows automatically and spans AZs.","Linux shared files = EFS. Windows file shares = Amazon FSx for Windows File Server."),
+C("3.6","What happens to data on an EC2 instance store volume when the instance stops?","It's lost",["It's saved to S3 automatically","It moves to an EBS snapshot","It stays until you delete it"],"Instance store is temporary storage physically attached to the host. Good for caches and scratch data.","Need data to survive a stop? Use EBS.","Instance store"),
+C("3.6","On-premises applications need to use AWS cloud storage seamlessly, with local caching. Which service?","AWS Storage Gateway",["AWS Snowball Edge","Amazon EFS","AWS Direct Connect"],"Hybrid storage that connects on-premises systems to S3 through file, volume and tape interfaces.","Keywords: hybrid, on premises, connect to cloud storage."),
+C("3.6","Which service centrally manages and automates backups across EBS, RDS, DynamoDB and EFS?","AWS Backup",["AWS Storage Gateway","S3 Lifecycle policies","AWS Config"],"One place to set backup policies and schedules across services and accounts.","Keywords: centralized backups."),
+
+C("3.7","Which service lets data scientists build, train and deploy their own machine learning models?","Amazon SageMaker AI",["Amazon Bedrock","Amazon Rekognition","Amazon Comprehend"],"A full platform for the ML lifecycle: labeling, notebooks, training, tuning and hosting.","Custom models = SageMaker. Prebuilt AI for one task = that task's service."),
+C("3.7","Which service gives API access to generative AI foundation models from Amazon and other companies?","Amazon Bedrock",["Amazon SageMaker AI","Amazon Lex","Amazon Kendra"],"Build generative AI apps like chatbots and summarizers without managing infrastructure.","Keywords: generative AI, foundation models."),
+C("3.7","What is AWS's generative AI assistant for answering questions, writing code and working with company data?","Amazon Q",["Amazon Bedrock","Amazon Lex","Amazon Kendra"],"Amazon Q Developer helps with code and AWS. Amazon Q Business answers questions from company data.","Keywords: AI assistant for developers or employees."),
+C("3.7","Which service detects faces, objects and inappropriate content in images and video?","Amazon Rekognition",["Amazon Textract","Amazon Comprehend","Amazon Polly"],"Prebuilt computer vision, no ML expertise needed.","Rekognition recognizes things in images and video."),
+C("3.7","Which service finds sentiment and key phrases in text like customer reviews?","Amazon Comprehend",["Amazon Translate","Amazon Kendra","Amazon Transcribe"],"Natural language processing (NLP) on text.","Keyword: sentiment."),
+C("3.7","Which service builds chatbots with voice and text conversations?","Amazon Lex",["Amazon Polly","Amazon Comprehend","Amazon Transcribe"],"Uses the same conversational technology as Alexa.","Keyword: chatbot."),
+C("3.7","Which service turns text into lifelike speech?","Amazon Polly",["Amazon Transcribe","Amazon Lex","Amazon Translate"],"Text to speech in many languages and voices.","Polly the parrot talks."),
+C("3.7","Which service turns speech into text, like transcribing call center recordings?","Amazon Transcribe",["Amazon Polly","Amazon Comprehend","Amazon Translate"],"Automatic speech recognition.","Transcribe writes down what was said. It's the opposite of Polly."),
+C("3.7","Which service translates text between languages?","Amazon Translate",["Amazon Comprehend","Amazon Transcribe","Amazon Polly"],"Neural machine translation.","The name gives it away."),
+C("3.7","Which service extracts text, forms and tables from scanned documents like invoices?","Amazon Textract",["Amazon Rekognition","Amazon Comprehend","Amazon Kendra"],"Goes beyond simple OCR by understanding form fields and tables.","Textract reads documents. Rekognition looks at images."),
+C("3.7","Which service provides intelligent search across a company's documents?","Amazon Kendra",["Amazon Athena","Amazon Comprehend","Amazon Personalize"],"ML-powered enterprise search that answers natural-language questions.","Keyword: enterprise search."),
+C("3.7","Which service gives shoppers product recommendations without needing ML expertise?","Amazon Personalize",["Amazon SageMaker AI","Amazon Kendra","Amazon Comprehend"],"Real-time personalized recommendations, like the ones on Amazon.com.","Keyword: recommendations."),
+C("3.7","Run SQL queries directly on data in S3 without loading it anywhere or managing servers. Which service?","Amazon Athena",["Amazon Redshift","AWS Glue","Amazon EMR"],"Serverless. You pay per query, based on data scanned.","SQL + S3 + serverless = Athena."),
+C("3.7","Which service is AWS's data warehouse for analyzing petabytes of structured data?","Amazon Redshift",["Amazon Athena","Amazon RDS","Amazon DynamoDB"],"Column-based data warehouse for business intelligence and reporting.","Keywords: data warehouse, petabytes."),
+C("3.7","Which service collects and processes streaming data in real time, like clickstreams or IoT data?","Amazon Kinesis",["Amazon Athena","AWS Glue","Amazon Redshift"],"Processes data as it arrives instead of in batches.","Keywords: real-time, streaming."),
+C("3.7","Which service creates interactive business intelligence dashboards?","Amazon QuickSight",["Amazon Athena","Amazon CloudWatch","AWS Glue"],"Serverless BI with shareable dashboards.","Keywords: dashboards, BI."),
+C("3.7","Which service prepares and transforms data (ETL) and keeps a catalog of your data?","AWS Glue",["Amazon EMR","Amazon Athena","Amazon Kinesis"],"Serverless extract, transform and load, plus the Glue Data Catalog that Athena uses.","Keywords: ETL, data catalog."),
+C("3.7","Which service runs big data frameworks like Apache Spark and Hadoop?","Amazon EMR",["AWS Glue","Amazon Redshift","Amazon Kinesis"],"Managed clusters for large-scale data processing.","Keywords: Hadoop, Spark."),
+
+C("4.1","Short-term, unpredictable workloads that can't be interrupted. Which EC2 pricing model?","On-Demand",["Spot Instances","Reserved Instances","Dedicated Hosts"],"Pay by the second or hour, no commitment. Highest hourly price, most flexible.","Also the answer for testing or a new app with unknown usage."),
+C("4.1","A database server will run 24/7 for the next 3 years. Which EC2 pricing model saves the most?","Reserved Instances",["On-Demand","Spot Instances","Dedicated Hosts"],"Commit to 1 or 3 years for up to 72% off. All Upfront gives the biggest discount, then Partial, then No Upfront.","Longer term + more paid up front = bigger discount. A Savings Plan would also fit."),
+C("4.1","Commit to a set dollar amount of compute per hour for 1 or 3 years, applied across EC2, Lambda and Fargate. What is this?","Compute Savings Plans",["Reserved Instances","Spot Instances","On-Demand"],"Up to 66% off with flexibility across instance family, size, Region and OS. EC2 Instance Savings Plans give up to 72% but lock to one family in one Region.","Savings Plan = commit to $/hour. Reserved Instance = commit to an instance configuration."),
+C("4.1","A batch job can be stopped and restarted at any time. Which pricing model is cheapest?","Spot Instances",["On-Demand","Reserved Instances","Dedicated Hosts"],"Up to 90% off using spare capacity. AWS can reclaim them with a 2-minute warning.","Never pick Spot for work that can't be interrupted."),
+C("4.1","A company must use its existing per-core server software licenses on a physical server. Which option?","Dedicated Hosts",["Dedicated Instances","Spot Instances","Reserved Instances"],"A physical server fully dedicated to you, with visibility into sockets and cores.","Dedicated Instances also use hardware only you use, but without that visibility. Licensing = Dedicated Hosts."),
+C("4.1","Which data transfer is usually free?","Data coming into AWS from the internet",["Data going out to the internet","Data moving between Regions","Data sent back to on premises"],"Inbound is free. Outbound to the internet and between Regions is charged.","Inbound free, outbound paid.","Data transfer costs"),
+
+C("4.3","What does the free Basic Support plan include?","Docs, re:Post, Health Dashboard and core Trusted Advisor checks",["24/7 phone support with engineers","A Technical Account Manager","All Trusted Advisor checks"],"Basic also includes help with billing and account questions, but no technical support cases.","Basic = free, self-service.","Basic Support"),
+C("4.3","What's the cheapest support plan with technical support from AWS engineers?","Developer",["Basic","Business","Enterprise On-Ramp"],"Email during business hours. General guidance in under 24 business hours; system impaired in under 12.","Developer = email only, business hours."),
+C("4.3","What's the lowest support plan with 24/7 phone and chat support and all Trusted Advisor checks?","Business",["Developer","Enterprise On-Ramp","Enterprise"],"Production system down: response in under 1 hour.","Keywords: production, 24/7, all Trusted Advisor checks."),
+C("4.3","Which support plan gives access to a pool of TAMs and a 30-minute response for business-critical outages?","Enterprise On-Ramp",["Enterprise","Business","Developer"],"Business-critical system down: under 30 minutes.","Pool of TAMs = Enterprise On-Ramp."),
+C("4.3","Which support plan gives a designated TAM, a 15-minute response for business-critical outages, and a Concierge billing team?","Enterprise",["Enterprise On-Ramp","Business","Developer"],"The highest level. The designated TAM proactively guides architecture and operations.","Designated TAM = Enterprise. Pool of TAMs = Enterprise On-Ramp."),
+C("4.3","What does a Technical Account Manager (TAM) do?","Gives proactive technical guidance as your main AWS contact",["Handles only billing refunds","Writes your application code","Answers community questions on re:Post"],"Helps with architecture reviews, operations and planning.","TAMs come only with Enterprise On-Ramp and Enterprise.","TAMs"),
+C("4.3","Which service inspects your account and recommends improvements in cost, performance, security, fault tolerance and service limits?","AWS Trusted Advisor",["AWS Health Dashboard","AWS Config","Amazon Inspector"],"Also checks operational excellence. Basic and Developer get core checks; Business and above get all checks.","Keywords: best-practice recommendations, cost savings, open ports."),
+C("4.3","Where do you see AWS events and outages that affect your own resources?","AWS Health Dashboard",["Amazon CloudWatch","AWS Trusted Advisor","AWS CloudTrail"],"Shows service status plus personalized alerts and scheduled maintenance for your account.","Keywords: service health, events affecting you."),
+C("4.3","Where can you ask technical questions and get answers from AWS experts and the community?","AWS re:Post",["AWS Artifact","AWS Marketplace","AWS Health Dashboard"],"AWS's community Q&A site, which replaced the AWS Forums. Free for everyone.","Keywords: community, Q&A."),
+C("4.3","Where can you find, buy and deploy third-party software that runs on AWS?","AWS Marketplace",["AWS Partner Network","AWS Artifact","AWS re:Post"],"A digital catalog of vendor software, billed through your AWS bill.","Keywords: third-party software."),
+C("4.3","Who can provide expert consulting help for a migration?","AWS Professional Services or AWS Partner Network firms",["AWS Trust & Safety team","AWS re:Post moderators","AWS Artifact"],"Professional Services is AWS's own consulting team. APN partners are third-party firms.","Keywords: consulting, experts, partners.","Pro Services & APN"),
+C("1.1","A company pays for servers only while it uses them instead of buying hardware up front. Which cloud benefit is this?","Trade fixed expense for variable expense",["Benefit from economies of scale","Go global in minutes","High availability"],"Instead of capital expense (CapEx) on data centers, you pay operating expense (OpEx) only for what you use.","CapEx becomes OpEx.","Variable expense"),
+C("1.1","AWS buys hardware for millions of customers, so its prices keep dropping. Which cloud benefit is this?","Benefit from massive economies of scale",["Trade fixed expense for variable expense","Increase speed and agility","Stop guessing capacity"],"Combined usage across all customers lets AWS lower prices over time.","Keywords: lower prices because of AWS's size.","Economies of scale"),
+C("1.1","An app automatically adds servers during a traffic spike and removes them afterward. What is this called?","Elasticity",["High availability","Durability","Fault tolerance"],"Scaling resources up and down automatically to match demand, often with EC2 Auto Scaling.","Scalability = able to grow. Elasticity = grows AND shrinks automatically.","Elasticity"),
+C("1.1","A startup deploys its app to Regions around the world in minutes. Which cloud benefit is this?","Go global in minutes",["Benefit from economies of scale","Elasticity","Stop spending money on data centers"],"AWS Regions and edge locations let you reach users worldwide with low latency without building anything.","Keywords: worldwide, minutes, low latency for global users.","Global reach"),
+C("1.1","Which cloud benefit means you no longer have to predict how many servers you'll need a year in advance?","Stop guessing capacity",["Go global in minutes","High availability","Benefit from economies of scale"],"Scale up or down as needed instead of over-buying or running out.","Keywords: no more over-provisioning or under-provisioning.","Stop guessing capacity"),
+C("1.1","An application keeps running with little or no downtime even when components fail. What is this?","High availability",["Elasticity","Agility","Economies of scale"],"Achieved by spreading across multiple AZs with load balancers and Auto Scaling.","Multiple AZs = high availability.","High availability"),
+
+C("1.2","Which list shows the six pillars of the AWS Well-Architected Framework?","Operational excellence, security, reliability, performance efficiency, cost optimization, sustainability",["Compute, storage, networking, database, security, analytics","Plan, build, deploy, monitor, scale, retire","Business, people, governance, platform, security, operations"],"These six pillars are how AWS judges whether a workload is built well.","The last wrong answer is the CAF perspectives. Don't mix them up.","6 pillars"),
+C("1.2","Which Well-Architected pillar focuses on recovering from failures and meeting demand?","Reliability",["Performance efficiency","Operational excellence","Sustainability"],"Includes automatic recovery, testing recovery procedures, and scaling to meet demand.","Keywords: recover, failure, availability.","Reliability pillar"),
+C("1.2","Which Well-Architected pillar focuses on using compute resources efficiently and picking the right resource types as demand changes?","Performance efficiency",["Cost optimization","Reliability","Operational excellence"],"Choose the right instance types, use serverless, and go global in minutes.","Keywords: efficient use of resources, right type and size.","Performance efficiency"),
+C("1.2","Which Well-Architected pillar focuses on running and monitoring systems and improving processes, like using infrastructure as code?","Operational excellence",["Reliability","Performance efficiency","Security"],"Perform operations as code, make small frequent changes, and learn from failures.","Keywords: operations as code, monitoring, continuous improvement.","Operational excellence"),
+C("1.2","Which Well-Architected pillar focuses on minimizing environmental impact?","Sustainability",["Cost optimization","Performance efficiency","Operational excellence"],"The newest pillar: maximize utilization and use efficient, managed services.","Keywords: environment, energy, carbon.","Sustainability pillar"),
+C("1.2","Which Well-Architected pillar focuses on avoiding unnecessary costs, like shutting down unused resources?","Cost optimization",["Performance efficiency","Sustainability","Reliability"],"Pay only for what you need, measure spending, and use the right pricing model.","Keywords: avoid waste, lowest price.","Cost optimization pillar"),
+C("1.2","Which is an AWS Cloud design principle?","Design for failure",["Buy extra servers in advance","Put everything in one AZ","Make every component depend on every other"],"Assume things will fail and design so the system keeps working. Other principles: loose coupling, elasticity, automation.","Any answer that creates a single point of failure is wrong.","Design for failure"),
+C("1.2","A web tier and an order tier are connected through an SQS queue so one can fail without breaking the other. Which design principle is this?","Loose coupling",["Tight coupling","Vertical scaling","Single point of failure"],"Decoupling components so they work independently makes the system more resilient.","Keywords: decouple, independent components, queue.","Loose coupling"),
+C("1.2","Which tool walks you through reviewing a workload against Well-Architected best practices?","AWS Well-Architected Tool",["AWS Trusted Advisor","AWS Config","AWS Audit Manager"],"A free guided review in the console that shows risks and improvement plans for each pillar.","Trusted Advisor checks your account automatically. The Well-Architected Tool is a guided workload review.","Well-Architected Tool"),
+
+C("1.4","Which cost from an on-premises data center goes away when you move to the cloud?","Buying servers and hardware up front",["Paying for compute by the hour","Data transfer out of AWS","Per-request Lambda charges"],"Up-front hardware is a fixed cost (CapEx). In the cloud you pay variable costs (OpEx) as you go.","Fixed cost = paid regardless of use. Variable cost = depends on use.","Fixed vs. variable costs"),
+C("1.4","A company uses its existing Microsoft Windows Server licenses on AWS. What is this called?","Bring your own license (BYOL)",["License-included instances","Savings Plans","AWS Marketplace"],"Some licenses require Dedicated Hosts. License-included means the license cost is built into the hourly price.","Keywords: existing licenses.","BYOL"),
+C("1.4","EC2 instances run at 10% CPU all month. What should you do to save money?","Rightsize to a smaller instance type",["Switch to a bigger instance type","Add more instances","Move to another Region"],"Match instance size to real usage. AWS Compute Optimizer and Cost Explorer give rightsizing recommendations.","Keywords: underused, oversized.","Rightsizing"),
+C("1.4","What's a cost benefit of moving a self-managed database on EC2 to Amazon RDS?","Less operational work: AWS handles patching and backups",["Database storage becomes free","Unlimited free backups forever","No need to choose an instance size"],"Managed services cut the staff time spent on maintenance, which lowers total cost of ownership.","Keywords: reduce operational overhead, managed service.","Managed services"),
+
+C("2.1","Under the shared responsibility model, who patches the guest operating system on an EC2 instance?","The customer",["AWS","AWS and the customer equally","The AWS Partner Network"],"EC2 is infrastructure as a service, so the customer manages the OS and everything above it.","EC2 = customer patches the OS. RDS = AWS patches it.","EC2 patching"),
+C("2.1","Who is responsible for the physical security of AWS data centers?","AWS",["The customer","AWS and the customer equally","The customer's auditor"],"AWS handles security OF the cloud: hardware, facilities, network and hypervisor. The customer handles security IN the cloud: data, IAM, OS, apps and configuration.","OF the cloud = AWS. IN the cloud = customer.","Security OF the cloud"),
+C("2.1","With Amazon RDS, who patches the database engine and its underlying OS?","AWS",["The customer","The customer's database administrator","AWS Support, only on the Business plan"],"Managed services move more responsibility to AWS. The customer still manages data, access and encryption settings.","The more managed the service, the more AWS handles.","Managed service patching"),
+C("2.1","Which is ALWAYS the customer's responsibility, no matter which AWS service they use?","Their data and who can access it",["Physical hardware","The hypervisor","The global network"],"Customers always own their data, IAM users and permissions, and how they configure access.","Data and IAM are always the customer's.","Always the customer's"),
+C("2.1","Which is a shared control between AWS and the customer?","Patch management",["Physical security of data centers","Classifying the customer's data","Power and cooling"],"Shared controls: patch management, configuration management, and awareness and training. Each side handles its own part.","AWS patches its infrastructure; the customer patches their guest OS and apps.","Shared controls"),
+
+C("3.3","Which service gives you resizable virtual servers in the cloud?","Amazon EC2",["AWS Lambda","Amazon S3","Amazon RDS"],"Elastic Compute Cloud: choose an instance type, OS and size, and pay by the second or hour.","Virtual server = EC2."),
+C("3.3","An in-memory database needs lots of RAM. Which EC2 instance family fits?","Memory optimized",["Compute optimized","Storage optimized","General purpose"],"Families: general purpose (balanced), compute optimized (heavy CPU), memory optimized (large data in RAM), accelerated computing (GPUs), storage optimized (fast local disk).","Keywords: in-memory, large datasets in RAM.","Memory optimized"),
+C("3.3","A high-performance game server or scientific model needs powerful CPUs. Which EC2 instance family fits?","Compute optimized",["Memory optimized","Storage optimized","General purpose"],"For CPU-heavy work like batch processing, gaming servers and scientific modeling.","Keywords: CPU-intensive, high-performance processors.","Compute optimized"),
+C("3.3","Which service runs your code in response to events with no servers to manage, billed per request and run time?","AWS Lambda",["Amazon EC2","AWS Elastic Beanstalk","Amazon ECS"],"Serverless compute. Each run can last up to 15 minutes.","Serverless + event-driven + short tasks = Lambda."),
+C("3.3","Which service automatically adds or removes EC2 instances based on demand?","Amazon EC2 Auto Scaling",["Elastic Load Balancing","AWS Lambda","Amazon CloudWatch"],"Keeps the right number of instances running and replaces unhealthy ones.","Auto Scaling changes the number of instances. Load balancing spreads traffic across them."),
+C("3.3","Which service spreads incoming traffic across multiple EC2 instances in multiple AZs?","Elastic Load Balancing",["Amazon EC2 Auto Scaling","Amazon Route 53","Amazon CloudFront"],"Types include the Application Load Balancer (HTTP/HTTPS) and the Network Load Balancer (TCP/UDP, very high performance).","ELB + Auto Scaling together = scalable and highly available."),
+C("3.3","Which service runs containers without you managing servers or EC2 clusters?","AWS Fargate",["Amazon EC2","Amazon ECR","AWS Lambda"],"Serverless compute engine for containers, used with ECS or EKS.","Containers + serverless = Fargate."),
+C("3.3","A company already uses Kubernetes and wants a managed version on AWS. Which service?","Amazon EKS",["Amazon ECS","AWS Fargate","Amazon ECR"],"Elastic Kubernetes Service. ECS is AWS's own container orchestrator. ECR stores container images.","Kubernetes = EKS."),
+C("3.3","Which service offers simple virtual private servers for a flat monthly price, good for a small website?","Amazon Lightsail",["Amazon EC2","AWS Elastic Beanstalk","AWS Outposts"],"Bundles a server, storage and data transfer in one easy, predictable plan.","Keywords: simple, low fixed monthly price, small projects."),
+C("3.3","Which service runs large numbers of batch computing jobs and manages the compute for you?","AWS Batch",["AWS Lambda","Amazon Lightsail","AWS Glue"],"Plans, schedules and runs batch jobs on EC2 or Fargate, and scales automatically.","Keywords: batch jobs, long-running, many jobs."),
+
+C("3.4","Which managed service runs relational databases like MySQL, PostgreSQL and SQL Server?","Amazon RDS",["Amazon DynamoDB","Amazon Redshift","Amazon ElastiCache"],"Relational Database Service handles setup, patching, backups and Multi-AZ failover.","Relational + managed = RDS."),
+C("3.4","Which AWS-built relational database is MySQL- and PostgreSQL-compatible and faster than standard MySQL?","Amazon Aurora",["Amazon RDS for MySQL","Amazon DynamoDB","Amazon Redshift"],"Up to 5x faster than standard MySQL, with storage copied across 3 AZs.","Keywords: high performance, MySQL/PostgreSQL compatible, AWS-built."),
+C("3.4","Which serverless NoSQL key-value database gives single-digit millisecond performance at any scale?","Amazon DynamoDB",["Amazon RDS","Amazon Aurora","Amazon Neptune"],"Fully managed, no servers, scales automatically.","NoSQL + key-value + serverless = DynamoDB."),
+C("3.4","Which service adds an in-memory cache (Redis or Memcached) to speed up database reads?","Amazon ElastiCache",["Amazon DynamoDB","Amazon CloudFront","Amazon Neptune"],"Keeps frequently read data in memory to take load off the database.","Keywords: in-memory, cache, Redis, Memcached."),
+C("3.4","Which database is built for highly connected data, like social networks or fraud detection?","Amazon Neptune",["Amazon DynamoDB","Amazon DocumentDB","Amazon Aurora"],"A managed graph database.","Keywords: graph, relationships."),
+C("3.4","Which database is compatible with MongoDB for storing JSON documents?","Amazon DocumentDB",["Amazon DynamoDB","Amazon Neptune","Amazon RDS"],"A managed document database.","Keyword: MongoDB."),
+C("3.4","A company wants full control of the database's OS and engine settings. Where should it run the database?","On Amazon EC2 (self-managed)",["Amazon RDS","Amazon Aurora","Amazon DynamoDB"],"On EC2 you control everything, but you also handle patching, backups and scaling yourself.","Full control = EC2. Less work = RDS.","Self-managed database"),
+
+C("3.5","Which service lets you create a logically isolated private network in AWS?","Amazon VPC",["AWS Direct Connect","Amazon Route 53","AWS Transit Gateway"],"Virtual Private Cloud: you pick IP ranges, subnets, route tables and gateways.","Your own private network in AWS = VPC."),
+C("3.5","Web servers must be reachable from the internet but the database must not be. Where do they go?","Web servers in a public subnet, database in a private subnet",["Both in a public subnet","Both in a private subnet","Database public, web servers private"],"A public subnet has a route to an internet gateway. A private subnet doesn't.","Databases almost always go in private subnets.","Public vs. private subnets"),
+C("3.5","What do you attach to a VPC so resources in a public subnet can reach and be reached from the internet?","Internet gateway",["NAT gateway","Virtual private gateway","VPC endpoint"],"The internet gateway connects the VPC to the internet. A public subnet routes to it.","Two-way internet access = internet gateway.","Internet gateway"),
+C("3.5","Private-subnet instances need to download updates from the internet but must not accept incoming connections. What do you use?","NAT gateway",["Internet gateway","Security group","AWS Direct Connect"],"Lets private resources start outbound connections while blocking inbound ones.","Outbound only, from a private subnet = NAT gateway.","NAT gateway"),
+C("3.5","Which service is AWS's DNS, sending users to websites by domain name?","Amazon Route 53",["Amazon CloudFront","Elastic Load Balancing","AWS Global Accelerator"],"Registers domains, answers DNS queries, and can route by latency, location or health checks.","DNS = Route 53."),
+C("3.5","Which service is a content delivery network (CDN) that caches content at edge locations?","Amazon CloudFront",["Amazon Route 53","AWS Global Accelerator","Elastic Load Balancing"],"Delivers websites, video and APIs with low latency by caching near users.","CDN or caching near users = CloudFront."),
+C("3.5","Which service speeds up global users by sending their traffic over the AWS network to your app, using fixed IP addresses?","AWS Global Accelerator",["Amazon CloudFront","Amazon Route 53","AWS Direct Connect"],"Improves availability and performance without caching.","CloudFront caches content. Global Accelerator speeds up the network path."),
+C("3.5","A company needs to connect dozens of VPCs and on-premises networks through one central hub. Which service?","AWS Transit Gateway",["VPC peering","Internet gateway","Amazon Route 53"],"A central hub that simplifies connecting many networks.","VPC peering connects two VPCs directly. Transit Gateway is the hub for many."),
+
+C("3.8","Which service is a message queue that decouples parts of an application?","Amazon SQS",["Amazon SNS","Amazon EventBridge","Amazon Kinesis"],"Simple Queue Service holds messages until a consumer processes them.","Queue = SQS. Consumers pull messages."),
+C("3.8","Which service pushes notifications to many subscribers at once, like email, SMS or other apps?","Amazon SNS",["Amazon SQS","Amazon SES","Amazon EventBridge"],"Simple Notification Service uses publish/subscribe.","SNS pushes to many (pub/sub). SQS holds messages until they're pulled."),
+C("3.8","Which service routes events from AWS services and SaaS apps to targets based on rules?","Amazon EventBridge",["Amazon SNS","Amazon SQS","AWS Step Functions"],"A serverless event bus for event-driven apps.","Keywords: event bus, rules, SaaS events."),
+C("3.8","Which service provides a cloud contact center for customer service calls?","Amazon Connect",["Amazon Lex","Amazon SNS","Amazon Polly"],"Set up a contact center in minutes, paying per minute of use.","Keywords: contact center, call center."),
+C("3.8","Which service sends marketing and transactional emails at scale?","Amazon SES",["Amazon SNS","Amazon SQS","Amazon Connect"],"Simple Email Service.","Email at scale = SES."),
+C("3.8","Which service gives employees virtual Windows or Linux desktops in the cloud?","Amazon WorkSpaces",["Amazon AppStream 2.0","Amazon EC2","Amazon Lightsail"],"Desktop as a service. AppStream 2.0 streams individual apps instead of whole desktops.","Keywords: virtual desktops, remote workers."),
+C("3.8","Which service helps front-end developers build and host full-stack web and mobile apps quickly?","AWS Amplify",["AWS Elastic Beanstalk","Amazon Lightsail","AWS CloudFormation"],"Tools and hosting for web and mobile front ends, with backends included.","Keywords: front-end, web and mobile app developers."),
+C("3.8","Which service connects billions of IoT devices to the AWS Cloud?","AWS IoT Core",["Amazon Kinesis","AWS Wavelength","Amazon SNS"],"Lets devices securely connect and send messages to AWS services.","Keywords: IoT devices, sensors."),
+
+C("4.2","Which service alerts you when costs or usage go over, or are forecast to go over, an amount you set?","AWS Budgets",["AWS Cost Explorer","AWS Pricing Calculator","AWS Cost and Usage Report"],"Set custom budgets and get email or SNS alerts.","Budgets = alerts. Cost Explorer = charts and analysis."),
+C("4.2","Which tool lets you visualize and analyze past AWS spending and forecast future costs?","AWS Cost Explorer",["AWS Budgets","AWS Pricing Calculator","AWS Trusted Advisor"],"Charts of cost and usage over time, filtered by service, account or tag.","Keywords: visualize, analyze, past spending."),
+C("4.2","Before moving to AWS, a company wants to estimate the monthly cost of its planned architecture. Which tool?","AWS Pricing Calculator",["AWS Cost Explorer","AWS Budgets","AWS Cost and Usage Report"],"A free web tool for estimating costs before you build.","Estimate before you build = Pricing Calculator."),
+C("4.2","Which gives the most detailed, line-by-line data about your AWS costs and usage, delivered to S3?","AWS Cost and Usage Report",["AWS Cost Explorer","AWS Budgets","AWS Pricing Calculator"],"The most granular billing data, now delivered through Billing and Cost Management Data Exports.","Keywords: most detailed, line items, raw data.","Cost and Usage Report"),
+C("4.2","How do you track AWS costs by department or project?","Cost allocation tags",["Security groups","IAM roles","Service control policies"],"Tag resources, turn on the tags in billing, then filter costs by tag.","Keywords: track costs by team, project or department."),
+C("4.2","What's a benefit of consolidated billing in AWS Organizations?","One bill for all accounts, with combined usage for volume discounts",["Free AWS Support for every account","Automatic encryption of all data","Unlimited free tier usage"],"Usage across accounts is added together, so you reach discount tiers sooner.","Keywords: one bill, multiple accounts, volume discounts.","Consolidated billing"),
+];
+const seen=new Set();
+CARDS.forEach(c=>{let id="t"+c.t.replace(".","")+"-"+(c.n||c.a).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");while(seen.has(id))id+="x";seen.add(id);c.id=id});
+
+const RAR=["Unseen","Bronze","Silver","Gold","Hero"],RPTS=[0,10,30,60,100];
+const MAX=CARDS.length*100;
+const LV=[0,.03,.08,.15,.24,.35,.48,.62,.77,.9].map(f=>Math.round(f*MAX));
+const KEY="cloud-gallery-v1";
+const $=id=>document.getElementById(id);
+const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+const dstr=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const today=()=>dstr(new Date());
+const yesterday=()=>{const d=new Date();d.setDate(d.getDate()-1);return dstr(d)};
+const fmt=n=>Math.round(n).toLocaleString("en-US");
+
+const fresh=()=>({v:1,cards:{},xp:0,best:0,streak:0,lastDay:"",matches:0,updatedAt:0,hist:[],practice:[{d:"2026-09-26",s:50}],cold:{},mocks:[]});
+const fillDefaults=o=>{if(!Array.isArray(o.hist))o.hist=[];if(!Array.isArray(o.practice))o.practice=[{d:"2026-09-26",s:50}];if(!o.cold||typeof o.cold!=="object")o.cold={};if(!Array.isArray(o.mocks))o.mocks=[];return o};
+let S=fresh();
+try{const r=JSON.parse(localStorage.getItem(KEY)||"null");if(r&&r.v===1)S=fillDefaults(r)}catch(e){}
+const cs=c=>S.cards[c.id]||{m:0,misses:0,right:0,upDay:""};
+const ensure=c=>S.cards[c.id]||(S.cards[c.id]={m:0,misses:0,right:0,upDay:""});
+function saveLocal(){S.updatedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+let db=null,dbChain=Promise.resolve();
+function pushDb(){if(!db)return;const body=JSON.parse(JSON.stringify(S));dbChain=dbChain.then(()=>db.doc("progress/main").set(body)).then(()=>{$("syncNote").textContent="Progress synced to your account."}).catch(()=>{})}
+(async()=>{
+  try{
+    if(!window.claude||!window.claude.use)return;
+    db=await window.claude.use("db");if(!db)return;
+    const snap=await db.doc("progress/main").get();
+    if(snap.exists){const r=snap.data();if(r&&r.v===1&&(r.updatedAt||0)>(S.updatedAt||0)){S=fillDefaults(JSON.parse(JSON.stringify(r)));try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(!$("hub").hidden)renderHub()}else if((S.updatedAt||0)>((r&&r.updatedAt)||0))pushDb()}
+    else if(S.updatedAt)pushDb();
+    $("syncNote").textContent="Progress synced to your account.";
+  }catch(e){db=null}
+})();
+
+const galleryScore=()=>CARDS.reduce((s,c)=>s+RPTS[cs(c).m],0);
+const levelOf=sc=>{let l=1;LV.forEach((t,i)=>{if(sc>=t)l=i+1});return l};
+const liveStreak=()=>(S.lastDay===today()||S.lastDay===yesterday())?S.streak:0;
+function gradeOf(list){const avg=list.reduce((s,c)=>s+cs(c).m,0)/(list.length*4);return avg>=.9?"S":avg>=.7?"A":avg>=.45?"B":avg>=.2?"C":"D"}
+const weakPool=()=>CARDS.filter(c=>{const s=cs(c);return (s.misses>0&&s.m<3)||(s.right+s.misses>0&&s.m<=1)});
+
+function show(id){for(const s of["hub","match","results","gallery","mock","mockres"])$(s).hidden=s!==id;window.scrollTo(0,0)}
+
+const DOMS={1:{name:"Cloud Concepts",w:24},2:{name:"Security & Compliance",w:30},3:{name:"Technology & Services",w:34},4:{name:"Billing & Support",w:12}};
+// First answer of the day per card = what you actually remember. Later same-day answers never overwrite it.
+function recordCold(c,ok){const e=S.cold[c.id];if(!e||e.d!==today())S.cold[c.id]={d:today(),ok:!!ok}}
+function readiness(){
+  const doms=Object.keys(DOMS).map(k=>{
+    const cards=CARDS.filter(c=>c.t[0]===k),seen=cards.filter(c=>S.cold[c.id]);
+    const right=seen.filter(c=>S.cold[c.id].ok).length;
+    return {k,...DOMS[k],n:cards.length,seen:seen.length,right,acc:seen.length>=5?right/seen.length:null};
+  });
+  const have=doms.filter(d=>d.acc!=null),wsum=have.reduce((a,d)=>a+d.w,0);
+  const predicted=wsum?Math.round(have.reduce((a,d)=>a+d.w*d.acc,0)/wsum*100):null;
+  const seenAll=doms.reduce((a,d)=>a+d.seen,0),coverage=seenAll/CARDS.length;
+  const full=[...S.mocks.map(m=>({at:m.at||0,d:m.d,s:m.pct,src:"mock exam"})),...S.practice.map(p=>({at:p.at||0,d:p.d,s:p.s,src:"official practice exam"}))].sort((a,b)=>a.at-b.at);
+  const latest=full.length?full[full.length-1]:null;
+  const missing=doms.filter(d=>d.acc==null);
+  const checks=[
+    {ok:predicted!=null&&!missing.length&&predicted>=80,text:"Predicted score 80% or higher",detail:predicted==null?"not enough data yet":predicted+"% now"+(missing.length?" (still missing "+missing.map(d=>d.name).join(", ")+")":"")},
+    {ok:coverage>=.9,text:"Seen at least 90% of the cards",detail:seenAll+" of "+CARDS.length+" seen"},
+    {ok:!!latest&&latest.s>=80,text:"Latest full practice exam 80% or higher",detail:latest?latest.s+"% on your "+latest.src+" ("+latest.d+")":"none yet"}
+  ];
+  const ready=checks.every(c=>c.ok);
+  return {doms,predicted,coverage,seenAll,latest,missing,checks,ready,total:predicted};
+}
+function readyState(R){
+  if(R.ready)return ["Ready to book","var(--hero)"];
+  if(R.predicted==null||R.missing.length||R.seenAll<30)return ["Need more data","var(--muted)"];
+  if(R.predicted>=80)return ["On track","var(--good)"];
+  if(R.predicted>=70)return ["Borderline","var(--gold)"];
+  return ["Not ready yet","var(--bad)"];
+}
+const accColor=a=>a>=.8?"var(--good)":a>=.7?"var(--gold)":"var(--bad)";
+let gapTopic=null;
+function arcPoint(f,r){const a=Math.PI*(1-f);return [70+r*Math.cos(a),70-r*Math.sin(a)]}
+function renderReady(){
+  const R=readiness(),[lab,col]=readyState(R);
+  $("gPct").textContent=R.predicted==null?"–":R.predicted+"%";$("gLab").textContent=lab;$("gLab").style.color=col;
+  const v=$("gVal");v.setAttribute("stroke-dasharray",(R.predicted||0)+" 100");v.style.stroke=R.predicted==null?"transparent":accColor(R.predicted/100);
+  const g=$("gTicks");if(!g.childNodes.length){[[.7,"70"],[.8,"80"]].forEach(([f,t])=>{const NS="http://www.w3.org/2000/svg",[x1,y1]=arcPoint(f,46),[x2,y2]=arcPoint(f,64),[tx,ty]=arcPoint(f,76);
+    const l=document.createElementNS(NS,"line");l.setAttribute("class","tick");l.setAttribute("x1",x1);l.setAttribute("y1",y1);l.setAttribute("x2",x2);l.setAttribute("y2",y2);
+    const tt=document.createElementNS(NS,"text");tt.setAttribute("class","tickl");tt.setAttribute("x",tx);tt.setAttribute("y",ty+3);tt.setAttribute("text-anchor","middle");tt.textContent=t;g.append(l,tt)})}
+  const box=$("doms");box.innerHTML="";
+  R.doms.forEach(d=>{const row=el("div","dom"),top=el("div","top");
+    top.append(el("b",null,d.name+" · "+d.w+"% of exam"),el("span",null,d.acc==null?"Need "+(5-d.seen)+" more cards · "+d.seen+"/"+d.n+" seen":Math.round(d.acc*100)+"% first-try · "+d.seen+"/"+d.n+" seen"));
+    const bar=el("div","bar"),fill=el("i");fill.style.width=(d.acc==null?0:Math.round(d.acc*100))+"%";fill.style.background=d.acc==null?"transparent":accColor(d.acc);bar.append(fill);
+    row.append(top,bar);box.append(row)});
+  const ch=$("checks");ch.innerHTML="";ch.append(el("strong",null,"Book the exam when all three are checked:"));
+  R.checks.forEach(c=>{const r=el("div","check"+(c.ok?" done":""));const t=el("span");const b=el("b",null,c.text);t.append(b,document.createTextNode(" · "+c.detail));r.append(el("i",null,c.ok?"✓":""),t);ch.append(r)});
+  const need=d=>d.acc==null?1e9+d.w:d.w*(1-d.acc*(d.seen/d.n));
+  const worst=R.doms.slice().sort((a,b)=>need(b)-need(a))[0];
+  const tScore=t=>{const l=CARDS.filter(c=>c.t===t);return l.filter(c=>!S.cold[c.id]||!S.cold[c.id].ok).length/l.length};
+  gapTopic=Object.keys(TOPICS).filter(t=>t[0]===worst.k).sort((a,b)=>tScore(b)-tScore(a))[0];
+  $("gapText").textContent=(worst.acc==null?"Not tested enough yet: ":"Biggest gap: ")+worst.name+". Train "+gapTopic+" · "+TOPICS[gapTopic]+" next.";
+  const lp=S.practice[S.practice.length-1];$("practiceNote").textContent=lp?"Last saved: "+lp.s+"% on "+lp.d:"";
+}
+function renderHub(){
+  $("cardCount").textContent=CARDS.length;
+  const sc=galleryScore(),lv=levelOf(sc);
+  $("lvl").textContent=lv;
+  if(lv<10){const lo=LV[lv-1],hi=LV[lv];$("lvlBar").style.width=((sc-lo)/(hi-lo)*100)+"%";$("lvlNext").textContent=fmt(hi-sc)+" gallery points to level "+(lv+1)}
+  else{$("lvlBar").style.width="100%";$("lvlNext").textContent="Max level"}
+  renderReady();
+  const b=$("banner");b.innerHTML="";
+  if(lv>=10){const d=el("div","banner");d.append(el("strong",null,"Gallery Level 10 reached"),el("span",null,"Huge grind. Check the readiness checklist above before you book."));b.append(d)}
+  const st=liveStreak();$("streak").textContent=st;
+  $("streakNote").textContent=S.lastDay===today()?"Played today":st?"Play today to keep it":"Play a match to start one";
+  $("xp").textContent=fmt(S.xp);$("matches").textContent=S.matches+(S.matches===1?" match played":" matches played");
+  $("best").textContent=fmt(S.best);
+  const wp=weakPool().length;$("weakBtn").disabled=wp<4;
+  $("weakDesc").textContent=wp<4?"Unlocks once you've missed a few cards. Play a quick match first.":wp+" cards you've missed or haven't locked in yet.";
+  const sets=$("sets");sets.innerHTML="";
+  for(const t in TOPICS){
+    const list=CARDS.filter(c=>c.t===t),g=gradeOf(list);
+    const r=el("div","set");r.append(el("div","grade "+g,g));
+    const mid=el("div");mid.append(el("div","name",TOPICS[t]),el("div","code","TASK "+t+" · "+list.filter(c=>cs(c).m>0).length+"/"+list.length+" COLLECTED"));
+    const pips=el("div","pips");list.map(c=>cs(c).m).sort((a,b)=>b-a).forEach(m=>pips.append(el("i","pip"+(m?" r"+m:""))));
+    r.append(mid,pips);sets.append(r);
+  }
+  const sel=$("topicSel");if(!sel.options.length){for(const t in TOPICS){const o=el("option",null,t+" · "+TOPICS[t]);o.value=t;sel.append(o)}}
+  renderMockBtn();
+  show("hub");
+}
+
+function weight(c){const s=cs(c);let w=(5-s.m)**2;if(s.misses>0&&s.m<3)w+=6;if(!s.right&&!s.misses)w+=4;if(s.upDay===today())w*=.35;return w}
+function pick(pool,n){const p=pool.slice(),out=[];while(out.length<n&&p.length){const ws=p.map(weight),tot=ws.reduce((a,b)=>a+b,0);let r=Math.random()*tot,i=0;while(i<p.length-1&&(r-=ws[i])>0)i++;out.push(p.splice(i,1)[0])}return out}
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+// Quick match always covers every exam domain: 2 Cloud Concepts, 3 Security, 3 Technology, 2 Billing & Support
+const QUICK_SLOTS=[["1",2],["2",3],["3",3],["4",2]];
+function quickDeck(){return shuffle(QUICK_SLOTS.flatMap(([k,n])=>pick(CARDS.filter(c=>c.t[0]===k),n)))}
+let M=null,lastMode=null,lastMissed=[];
+function startMatch(mode,topic,cards){
+  const second=mode==="second";
+  if(!second)lastMode={mode,topic};
+  const pool=mode==="weak"?weakPool():mode==="topic"?CARDS.filter(c=>c.t===topic):CARDS;
+  M={second,qs:second?shuffle(cards):mode==="quick"?quickDeck():pick(pool,Math.min(10,pool.length)),i:0,score:0,streak:0,bestStreak:0,res:[],ups:[],answered:false,opts:[],lvBefore:levelOf(galleryScore()),readyBefore:readiness().total};
+  show("match");renderQ();
+}
+function renderDots(){const d=$("dots");d.innerHTML="";M.qs.forEach((_,i)=>{const r=M.res[i];d.append(el("i","dot"+(r?r.ok?" ok":" no":"")+(i===M.i&&!M.answered?" now":"")))})}
+function multOf(s){return s>=5?2:s>=3?1.5:1}
+function renderHud(){
+  $("qnum").textContent=(M.second?"2nd leg · ":"")+"Q"+(M.i+1)+"/"+M.qs.length;$("mscore").textContent=fmt(M.score);
+  const m=multOf(M.streak+1);$("mult").textContent="x"+m;$("mult").className="mult"+(m>1?"":" off");
+  $("mult").title="Streak multiplier for the next correct answer";renderDots();
+}
+function renderQ(){
+  const c=M.qs[M.i];M.answered=false;M.opts=shuffle([c.a,...c.w]);
+  $("qtopic").textContent=c.t+" · "+TOPICS[c.t];$("qtext").textContent=c.q;
+  const o=$("opts");o.innerHTML="";
+  M.opts.forEach((t,i)=>{const b=el("button","opt");b.append(el("span","l",String(i+1)),el("span",null,t));b.onclick=()=>answer(i);o.append(b)});
+  $("fb").hidden=true;renderHud();
+  const first=o.querySelector("button");if(first)first.focus({preventScroll:true});
+}
+function answer(i){
+  if(M.answered)return;M.answered=true;
+  const c=M.qs[M.i],ok=M.opts[i]===c.a;let upg="";
+  if(M.second){
+    if(ok){M.streak++;M.bestStreak=Math.max(M.bestStreak,M.streak);const pts=100*multOf(M.streak);M.score+=pts;$("verdict").textContent="Correct  +"+pts;$("verdict").className="verdict ok"}
+    else{M.streak=0;$("verdict").textContent="Not quite";$("verdict").className="verdict no"}
+    upg="Second leg is review only, so card levels don't change here.";
+  }else{
+  const s=ensure(c),from=s.m;
+  if(ok){
+    M.streak++;M.bestStreak=Math.max(M.bestStreak,M.streak);const pts=100*multOf(M.streak);M.score+=pts;s.right++;
+    if(s.m<4&&s.upDay!==today()){s.m++;s.upDay=today();M.ups.push({c,to:s.m});upg="Card upgraded: "+RAR[from]+" → "+RAR[s.m]}
+    else if(s.m<4)upg="Already upgraded today. Answer it again tomorrow to reach "+RAR[s.m+1]+".";
+    else upg="This card is already Hero.";
+    $("verdict").textContent="Correct  +"+pts;$("verdict").className="verdict ok";
+  }else{
+    M.streak=0;s.misses++;if(s.m>0){s.m--;upg="Card dropped: "+RAR[from]+" → "+RAR[s.m]}
+    $("verdict").textContent="Not quite";$("verdict").className="verdict no";
+  }
+  }
+  M.res[M.i]={c,ok};if(!M.second){recordCold(c,ok);S.hist.push({t:c.t,ok});if(S.hist.length>400)S.hist=S.hist.slice(-400)}saveLocal();
+  [...$("opts").children].forEach((b,j)=>{b.disabled=true;if(M.opts[j]===c.a)b.classList.add("correct");else if(j===i)b.classList.add("wrong");else b.classList.add("dim")});
+  $("fbAns").textContent=c.a;$("fbDetail").textContent=c.d;$("fbTipText").textContent=c.x;$("fbTip").hidden=!c.x;$("fbUpg").textContent=upg;
+  $("nextBtn").textContent=M.i===M.qs.length-1?"See results":"Next question";
+  $("fb").hidden=false;renderHud();$("mscore").textContent=fmt(M.score);$("nextBtn").focus({preventScroll:true});
+}
+function next(){if(!M.answered)return;M.i++;if(M.i>=M.qs.length)endMatch();else renderQ()}
+function endMatch(){
+  const played=M.res.filter(Boolean);
+  if(played.length){
+    S.xp+=M.score;if(!M.second)S.best=Math.max(S.best,M.score);S.matches++;
+    const d=today();if(S.lastDay!==d){S.streak=S.lastDay===yesterday()?S.streak+1:1;S.lastDay=d}
+    saveLocal();pushDb();
+  }
+  const lv=levelOf(galleryScore());
+  $("rEyebrow").textContent=M.second?"Second leg · full time":"Full time";
+  const missedCards=played.filter(r=>!r.ok).map(r=>r.c);lastMissed=missedCards;
+  $("legPanel").hidden=!missedCards.length;$("againBtn").className="btn"+(missedCards.length?"":" primary");
+  $("legDesc").textContent=missedCards.length?(M.second?"Still missed "+missedCards.length+". Run them again until you get them all.":"Replay only the "+missedCards.length+" question"+(missedCards.length===1?"":"s")+" you missed, with the answers in a new order. Review only: card levels don't change."):"";
+  $("rScore").textContent=fmt(M.score);
+  $("rCorrect").textContent=played.filter(r=>r.ok).length+"/"+played.length;
+  $("rStreak").textContent=M.bestStreak;$("rLvl").textContent=lv;
+  const rd=readiness().total,rr=$("rReady");rr.innerHTML="";const f=x=>x==null?"not enough data":x+"%";
+  const diff=(rd!=null&&M.readyBefore!=null)?rd-M.readyBefore:0;rr.append(el("span",null,"Predicted exam score"),el("strong",null,f(M.readyBefore)+" → "+f(rd)+(diff>0?"  (+"+diff+")":diff<0?"  ("+diff+")":"")));
+  const lu=$("rLevelUp");lu.innerHTML="";
+  if(lv>M.lvBefore){const d=el("div","banner");d.append(el("strong",null,"Gallery level up: "+lv),el("span",null,"Keep collecting."));lu.append(d)}
+  const ups=$("rUps");ups.innerHTML="";const col=["","var(--bronze)","var(--silver)","var(--goldc)","var(--hero)"];
+  M.ups.forEach(u=>{const s=el("span","upchip",(u.c.n||u.c.a)+" → "+RAR[u.to]);s.style.background=col[u.to];ups.append(s)});
+  $("rUpWrap").hidden=!M.ups.length;
+  const miss=$("rMiss");miss.innerHTML="";
+  played.filter(r=>!r.ok).forEach(r=>{const m=el("div","miss");m.append(el("div",null,r.c.q),el("div","a",r.c.a),el("div","muted",r.c.x||r.c.d));miss.append(m)});
+  $("rMissWrap").hidden=!miss.children.length;
+  show("results");
+}
+
+function renderGallery(){
+  const g=$("gsets");g.innerHTML="";
+  for(const t in TOPICS){
+    const list=CARDS.filter(c=>c.t===t),w=el("div","gset");
+    const h=el("div","row");h.append(el("span","grade "+gradeOf(list),gradeOf(list)),el("h3",null,t+" · "+TOPICS[t]));
+    const grid=el("div","grid");
+    list.forEach(c=>{const m=cs(c).m,locked=!cs(c).right;const p=el("div","pcard m"+(locked?0:m));
+      p.append(el("span","pc",c.t),el("span","pn",locked?"?":(c.n||c.a)),el("span","pr",locked?"Unseen":RAR[m]||"Unseen"));
+      p.title=locked?"Answer this card right to reveal it":c.q;grid.append(p)});
+    w.append(h,grid);g.append(w);
+  }
+  show("gallery");
+}
+
+// ---------- Mock exam ----------
+const MOCK_KEY="cloud-gallery-mock-v1",MOCK_SLOTS={"1":16,"2":19,"3":22,"4":8},MOCK_MS=90*60*1000;
+let MX=null,mxTimer=null;
+const byId=Object.fromEntries(CARDS.map(c=>[c.id,c]));
+function mxSave(){try{if(MX)localStorage.setItem(MOCK_KEY,JSON.stringify(MX));else localStorage.removeItem(MOCK_KEY)}catch(e){}}
+function mxLoad(){try{const r=JSON.parse(localStorage.getItem(MOCK_KEY)||"null");if(r&&Array.isArray(r.ids)&&r.ids.every(id=>byId[id]))return r}catch(e){}return null}
+function startMock(){
+  MX=mxLoad();
+  if(!MX){
+    const ids=shuffle(Object.entries(MOCK_SLOTS).flatMap(([k,n])=>shuffle(CARDS.filter(c=>c.t[0]===k)).slice(0,n))).map(c=>c.id);
+    MX={ids,opts:ids.map(id=>shuffle([byId[id].a,...byId[id].w])),ans:ids.map(()=>null),flag:ids.map(()=>false),i:0,startAt:Date.now(),endAt:Date.now()+MOCK_MS};
+  }
+  if(Date.now()>=MX.endAt){gradeMock();return}
+  mxSave();show("mock");$("mkConfirm").hidden=true;renderMock();
+  clearInterval(mxTimer);mxTimer=setInterval(tickMock,1000);tickMock();
+}
+function tickMock(){
+  if(!MX)return;const left=MX.endAt-Date.now();
+  if(left<=0){gradeMock();return}
+  const m=Math.floor(left/60000),sec=Math.floor(left%60000/1000);
+  $("mkTimer").textContent=m+":"+String(sec).padStart(2,"0");$("mkTimer").className="timer"+(left<5*60000?" low":"");
+}
+function renderMock(){
+  const i=MX.i,c=byId[MX.ids[i]],n=MX.ids.length;
+  $("mkNum").textContent="Question "+(i+1)+" of "+n;
+  $("mkDone").textContent=MX.ans.filter(a=>a!=null).length+" answered · "+MX.flag.filter(Boolean).length+" flagged";
+  $("mkText").textContent=c.q;
+  const o=$("mkOpts");o.innerHTML="";
+  MX.opts[i].forEach((t,j)=>{const b=el("button","opt"+(MX.ans[i]===j?" sel":""));b.setAttribute("aria-pressed",MX.ans[i]===j);b.append(el("span","l",String(j+1)),el("span",null,t));b.onclick=()=>mockAnswer(j);o.append(b)});
+  $("mkPrev").disabled=i===0;$("mkNext").textContent=i===n-1?"Review all":"Next →";
+  $("mkFlag").textContent=MX.flag[i]?"Flagged":"Flag for review";$("mkFlag").className="btn"+(MX.flag[i]?" flagged":"");
+  const g=$("mkGrid");g.innerHTML="";
+  MX.ids.forEach((_,j)=>{const b=el("button","nq"+(MX.ans[j]!=null?" done":"")+(MX.flag[j]?" flag":"")+(j===i?" cur":""),String(j+1));b.setAttribute("aria-label","Question "+(j+1)+(MX.ans[j]!=null?", answered":"")+(MX.flag[j]?", flagged":""));b.onclick=()=>{MX.i=j;mxSave();renderMock()};g.append(b)});
+}
+function mockAnswer(j){MX.ans[MX.i]=j;mxSave();renderMock()}
+function mockMove(d){const n=MX.ids.length;if(d>0&&MX.i===n-1){$("mkGrid").scrollIntoView({behavior:"smooth",block:"center"});return}MX.i=Math.max(0,Math.min(n-1,MX.i+d));mxSave();renderMock();window.scrollTo(0,0)}
+function askSubmit(){
+  const blank=MX.ans.filter(a=>a==null).length,fl=MX.flag.filter(Boolean).length;
+  $("mkConfirmText").textContent=(blank?blank+" question"+(blank===1?" is":"s are")+" unanswered and will count as wrong. ":"All questions answered. ")+(fl?fl+" still flagged. ":"")+"Submit now?";
+  $("mkConfirm").hidden=false;$("mkConfirm").scrollIntoView({behavior:"smooth",block:"center"});$("mkConfirmYes").focus({preventScroll:true});
+}
+function gradeMock(){
+  clearInterval(mxTimer);if(!MX)return;
+  const n=MX.ids.length,res=MX.ids.map((id,i)=>{const c=byId[id],a=MX.ans[i];return {c,a:a==null?null:MX.opts[i][a],ok:a!=null&&MX.opts[i][a]===c.a}});
+  res.forEach(r=>{if(r.a!=null)recordCold(r.c,r.ok)});
+  const correct=res.filter(r=>r.ok).length,pct=Math.round(correct/n*100);
+  const doms={};Object.keys(DOMS).forEach(k=>{const l=res.filter(r=>r.c.t[0]===k);doms[k]=[l.filter(r=>r.ok).length,l.length]});
+  const used=Math.min(MOCK_MS,Date.now()-MX.startAt);
+  S.mocks.push({d:today(),at:Date.now(),pct,correct,n,doms});if(S.mocks.length>50)S.mocks=S.mocks.slice(-50);
+  const d=today();if(S.lastDay!==d){S.streak=S.lastDay===yesterday()?S.streak+1:1;S.lastDay=d}
+  saveLocal();pushDb();MX=null;mxSave();
+  $("mrPct").textContent=pct+"%";
+  const pass=pct>=70;$("mrVerdict").textContent=pct>=80?"Above your 80% target. Strong result.":pass?"Above the 70% pass line, but under your 80% target.":"Below the 70% pass line. Review the misses and train your weakest domain.";
+  $("mrVerdict").style.color=pct>=80?"var(--good)":pass?"var(--gold)":"var(--bad)";
+  $("mrCorrect").textContent=correct+"/"+n;$("mrTime").textContent=Math.round(used/60000)+" min";$("mrBlank").textContent=res.filter(r=>r.a==null).length;
+  const md=$("mrDoms");md.innerHTML="";md.append(el("h3",null,"By domain"));
+  Object.keys(DOMS).forEach(k=>{const [c,t]=doms[k],a=t?c/t:0,row=el("div","dom"),top=el("div","top");
+    top.append(el("b",null,DOMS[k].name+" · "+DOMS[k].w+"% of exam"),el("span",null,c+"/"+t+" · "+Math.round(a*100)+"%"));
+    const bar=el("div","bar"),fill=el("i");fill.style.width=Math.round(a*100)+"%";fill.style.background=accColor(a);bar.append(fill);row.append(top,bar);md.append(row)});
+  const miss=$("mrMiss");miss.innerHTML="";
+  res.filter(r=>!r.ok).forEach(r=>{const m=el("div","miss");m.append(el("div",null,r.c.q),el("div","yours",r.a==null?"Not answered":"Your answer: "+r.a),el("div","a","Correct: "+r.c.a),el("div","muted",r.c.x||r.c.d));miss.append(m)});
+  $("mrMissWrap").hidden=!miss.children.length;
+  show("mockres");
+}
+$("mockBtn").onclick=startMock;
+$("mkPrev").onclick=()=>mockMove(-1);$("mkNext").onclick=()=>mockMove(1);
+$("mkFlag").onclick=()=>{MX.flag[MX.i]=!MX.flag[MX.i];mxSave();renderMock()};
+$("mkSubmit").onclick=askSubmit;$("mkConfirmNo").onclick=()=>{$("mkConfirm").hidden=true};$("mkConfirmYes").onclick=gradeMock;
+$("mkExit").onclick=()=>{clearInterval(mxTimer);mxSave();MX=null;renderHub()};
+$("mrHub").onclick=renderHub;
+function renderMockBtn(){const r=mxLoad();if(r&&Date.now()<r.endAt){$("mockTitle").textContent="Resume mock exam";$("mockDesc").textContent=Math.ceil((r.endAt-Date.now())/60000)+" minutes left · "+r.ans.filter(a=>a!=null).length+" of "+r.ids.length+" answered."}else{$("mockTitle").textContent="Mock exam";$("mockDesc").textContent="65 questions in 90 minutes, weighted like the real exam. No answers until you submit. Card levels and XP don't change."}}
+$("quickBtn").onclick=()=>startMatch("quick");
+$("weakBtn").onclick=()=>startMatch("weak");
+$("topicBtn").onclick=()=>startMatch("topic",$("topicSel").value);
+$("nextBtn").onclick=next;
+$("endBtn").onclick=endMatch;
+$("gapBtn").onclick=()=>{if(gapTopic)startMatch("topic",gapTopic)};
+$("practiceBtn").onclick=()=>{const n=Math.round(Number($("practiceIn").value));
+  if(!$("practiceIn").value||isNaN(n)||n<0||n>100){$("practiceNote").textContent="Enter a score from 0 to 100.";return}
+  S.practice.push({d:today(),s:n,at:Date.now()});if(S.practice.length>50)S.practice=S.practice.slice(-50);$("practiceIn").value="";saveLocal();pushDb();renderHub()};
+$("legBtn").onclick=()=>{if(lastMissed.length)startMatch("second",null,lastMissed)};
+$("againBtn").onclick=()=>{const l=lastMode||{mode:"quick"};if(l.mode==="weak"&&weakPool().length<4)startMatch("quick");else startMatch(l.mode,l.topic)};
+$("hubBtn").onclick=renderHub;$("galleryBtn").onclick=renderGallery;$("gBack").onclick=renderHub;
+let armed=false;
+$("resetBtn").onclick=()=>{
+  if(!armed){armed=true;$("resetBtn").textContent="Click again to erase all progress";setTimeout(()=>{armed=false;$("resetBtn").textContent="Reset progress"},3500);return}
+  armed=false;$("resetBtn").textContent="Reset progress";S=fresh();saveLocal();pushDb();renderHub();
+};
+document.addEventListener("keydown",e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(!$("mock").hidden&&MX&&e.target.tagName!=="INPUT"){
+    if(/^[1-4]$/.test(e.key)){e.preventDefault();mockAnswer(+e.key-1)}
+    else if(e.key==="ArrowRight"){e.preventDefault();mockMove(1)}
+    else if(e.key==="ArrowLeft"){e.preventDefault();mockMove(-1)}
+    else if(e.key==="f"||e.key==="F"){e.preventDefault();$("mkFlag").click()}
+    return;
+  }
+  if($("match").hidden)return;
+  if(!M.answered&&/^[1-4]$/.test(e.key)){e.preventDefault();answer(+e.key-1)}
+  else if(M.answered&&e.key==="Enter"&&e.target.tagName!=="BUTTON"){e.preventDefault();next()}
+});
+{const r=mxLoad();if(r&&Date.now()>=r.endAt){MX=r;gradeMock()}else renderHub()}
+</script>
+
+</body>
+</html>
