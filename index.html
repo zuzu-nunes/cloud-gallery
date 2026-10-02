@@ -172,6 +172,10 @@ footer{font-size:12px;color:var(--muted)}
 .btn.flagged{border-color:var(--gold);color:var(--gold)}
 .confirm{display:grid;gap:10px;border:1px solid var(--gold);border-radius:12px;padding:14px;background:rgba(232,191,79,.08)}
 .miss .yours{color:var(--bad);font-weight:600}
+.pick2{justify-self:start;font:800 13px/1 var(--display);letter-spacing:.06em;text-transform:uppercase;background:var(--gold);color:var(--gold-ink);border-radius:6px;padding:5px 8px}
+.why{font-size:14px;color:var(--muted);display:grid;gap:4px}
+.big2{font:800 32px/1 var(--display);font-variant-numeric:tabular-nums}
+.outside{display:grid;gap:2px;border-top:1px solid var(--line);padding-top:10px;margin-top:6px;justify-items:center;text-align:center}
 @media (prefers-reduced-motion:reduce){.gauge .val{transition:none}}
 </style>
 
@@ -181,24 +185,25 @@ footer{font-size:12px;color:var(--muted)}
     <div class="hero-head">
       <span class="eyebrow">CLF-C02 study game</span>
       <h1>Cloud Gallery</h1>
-      <p class="muted" style="margin:0;max-width:60ch">Answer exam-style questions to collect all <span id="cardCount">every</span> AWS cards, covering every topic on the exam. Cards go Bronze → Silver → Gold → Hero. Your exam readiness is measured separately, from first-try accuracy and mock exams.</p>
+      <p class="muted" style="margin:0;max-width:60ch">Answer exam-style questions to collect all <span id="cardCount">every</span> AWS cards, covering every topic on the exam. Includes choose-TWO questions and reworded versions, like the real exam. Cards go Bronze → Silver → Gold → Hero. Your exam readiness is measured separately, from first-try accuracy and mock exams.</p>
     </div>
     <div id="banner"></div>
     <section class="panel" style="display:grid;gap:14px" aria-labelledby="readyTitle">
-      <div class="row between"><h2 id="readyTitle">Exam readiness</h2><span class="note">Pass line 70% · target 80%</span></div>
+      <div class="row between"><h2 id="readyTitle">Exam readiness</h2><span class="note">Pass line 70% · target 80% · outside exams count most</span></div>
       <div class="ready">
         <div class="gauge">
           <svg viewBox="0 0 140 84" aria-hidden="true"><path class="track" d="M15 70 A55 55 0 0 1 125 70" pathLength="100"/><path class="val" id="gVal" d="M15 70 A55 55 0 0 1 125 70" pathLength="100" stroke-dasharray="0 100"/><g id="gTicks"></g></svg>
           <div class="pct" id="gPct">–</div>
-          <div class="sub">Predicted exam score</div>
+          <div class="sub">Game first-try score</div>
           <div class="lab" id="gLab"></div>
+          <div class="outside"><span class="sub">Latest outside practice exam</span><span class="big2" id="outPct">–</span><span class="sub" id="outNote"></span></div>
         </div>
         <div class="doms" id="doms"></div>
       </div>
       <div class="checks" id="checks" aria-label="Ready to book checklist"></div>
       <div class="gap"><span id="gapText"></span><button class="btn" id="gapBtn">Train it</button></div>
-      <div class="practice"><label for="practiceIn">Took an official practice exam? Enter your score:</label><input id="practiceIn" type="number" min="0" max="100" inputmode="numeric"><span>%</span><button class="btn" id="practiceBtn" style="padding:8px 12px">Save</button><span class="muted" id="practiceNote"></span></div>
-      <p class="note" style="margin:0">How it's calculated: only your first answer to each card each day counts, since that's what you actually remember. Each card keeps its most recent first-try result. Domains are weighted like the real exam (24 / 30 / 34 / 12). Replaying cards the same day, card levels and XP don't change this score.</p>
+      <div class="practice"><label for="practiceIn">Took an outside practice exam (AWS official or third-party)? Enter your score:</label><input id="practiceIn" type="number" min="0" max="100" inputmode="numeric"><span>%</span><button class="btn" id="practiceBtn" style="padding:8px 12px">Save</button><span class="muted" id="practiceNote"></span></div>
+      <p class="note" style="margin:0">How it's calculated: only your first answer to each card each day counts, since that's what you actually remember. Each card keeps its most recent first-try result. Domains are weighted like the real exam (24 / 30 / 34 / 12). Replaying cards the same day, card levels and XP don't change this score. Because you see the same cards again and again, the game score runs high: your official practice set on Oct 1 scored 45% when the game said 91%. That's why booking also needs an outside practice exam at 80% or higher.</p>
     </section>
     <div class="stats">
       <div class="stat">
@@ -214,7 +219,7 @@ footer{font-size:12px;color:var(--muted)}
     <div class="wrap" style="gap:10px">
       <h2>Pick a match</h2>
       <div class="modes">
-        <button class="mode featured" id="quickBtn"><span class="t">Quick match</span><span class="d">10 questions covering all 4 exam domains, including 2 from Billing & Support, weighted toward your weakest cards.</span></button>
+        <button class="mode featured" id="quickBtn"><span class="t">Quick match</span><span class="d">10 questions covering all 4 exam domains, including 2 choose-TWO questions, weighted toward your weakest cards.</span></button>
         <button class="mode" id="weakBtn"><span class="t">Weak spots</span><span class="d" id="weakDesc">Only cards you've missed.</span></button>
         <div class="mode" style="cursor:default"><span class="t">Topic training</span>
           <label class="d" for="topicSel">Up to 10 questions from one topic.</label>
@@ -241,18 +246,21 @@ footer{font-size:12px;color:var(--muted)}
     </div>
     <div class="panel qcard">
       <span class="chip" id="qtopic"></span>
+      <span class="pick2" id="qPick2" hidden>Choose TWO</span>
       <p class="question" id="qtext"></p>
       <div class="opts" id="opts"></div>
+      <button class="btn primary" id="submitBtn" hidden disabled style="justify-self:start">Submit answer</button>
       <div class="feedback" id="fb" hidden>
         <span class="verdict" id="verdict"></span>
         <div><span class="muted">Answer: </span><strong id="fbAns"></strong></div>
         <p style="margin:0" id="fbDetail"></p>
         <div class="tip" id="fbTip"><b>Exam tip</b><span id="fbTipText"></span></div>
+        <div class="why" id="fbWhy"></div>
         <span class="upg" id="fbUpg"></span>
         <div class="row between"><button class="btn ghost" id="endBtn">End match</button><button class="btn primary" id="nextBtn">Next question</button></div>
       </div>
     </div>
-    <p class="keys"><kbd>1</kbd>–<kbd>4</kbd> answer · <kbd>Enter</kbd> next</p>
+    <p class="keys"><kbd>1</kbd>–<kbd>5</kbd> answer · <kbd>Enter</kbd> submit or next</p>
   </section>
 
   <!-- RESULTS -->
@@ -279,6 +287,7 @@ footer{font-size:12px;color:var(--muted)}
       <div class="timer" id="mkTimer" aria-live="off">90:00</div>
     </div>
     <div class="panel qcard">
+      <span class="pick2" id="mkPick2" hidden>Choose TWO</span>
       <p class="question" id="mkText"></p>
       <div class="opts" id="mkOpts"></div>
       <div class="row between">
@@ -294,7 +303,7 @@ footer{font-size:12px;color:var(--muted)}
     </div>
     <div class="confirm" id="mkConfirm" hidden><span id="mkConfirmText"></span><div class="row"><button class="btn primary" id="mkConfirmYes">Submit exam</button><button class="btn" id="mkConfirmNo">Keep working</button></div></div>
     <div class="row between"><button class="btn ghost" id="mkExit">Save and exit (timer keeps running)</button><button class="btn primary" id="mkSubmit">Submit exam</button></div>
-    <p class="keys"><kbd>1</kbd>–<kbd>4</kbd> answer · <kbd>←</kbd> <kbd>→</kbd> move · <kbd>F</kbd> flag</p>
+    <p class="keys"><kbd>1</kbd>–<kbd>5</kbd> answer · <kbd>←</kbd> <kbd>→</kbd> move · <kbd>F</kbd> flag</p>
   </section>
 
   <!-- MOCK RESULTS -->
@@ -516,10 +525,81 @@ C("4.2","Before moving to AWS, a company wants to estimate the monthly cost of i
 C("4.2","Which gives the most detailed, line-by-line data about your AWS costs and usage, delivered to S3?","AWS Cost and Usage Report",["AWS Cost Explorer","AWS Budgets","AWS Pricing Calculator"],"The most granular billing data, now delivered through Billing and Cost Management Data Exports.","Keywords: most detailed, line items, raw data.","Cost and Usage Report"),
 C("4.2","How do you track AWS costs by department or project?","Cost allocation tags",["Security groups","IAM roles","Service control policies"],"Tag resources, turn on the tags in billing, then filter costs by tag.","Keywords: track costs by team, project or department."),
 C("4.2","What's a benefit of consolidated billing in AWS Organizations?","One bill for all accounts, with combined usage for volume discounts",["Free AWS Support for every account","Automatic encryption of all data","Unlimited free tier usage"],"Usage across accounts is added together, so you reach discount tiers sooner.","Keywords: one bill, multiple accounts, volume discounts.","Consolidated billing"),
+// ---- v2: services that came up on the official practice set but were missing ----
+C("1.3","A company wants to move its on-premises servers, with everything installed on them, onto Amazon EC2 with as few changes as possible. Which service?","AWS Application Migration Service (MGN)",["AWS Database Migration Service (DMS)","AWS Schema Conversion Tool (SCT)","AWS Outposts","AWS DataSync"],"MGN copies whole servers, including the apps and databases running on them, onto EC2. It's the main tool for lift-and-shift (rehost) migrations.","Whole server moving to EC2 = MGN. Only the data moving into an AWS database service = DMS. The word 'database' is a trap when the whole server moves.","AWS MGN"),
+C("1.3","A company needs to copy large amounts of data online from on-premises file servers to Amazon S3 on a regular schedule. Which service?","AWS DataSync",["AWS Snowball Edge","AWS Storage Gateway","AWS Database Migration Service (DMS)"],"DataSync moves files over the network to S3, EFS or FSx, and can run on a schedule.","Online transfer over the network = DataSync. Offline transfer on a shipped device = Snowball."),
+C("3.4","A DynamoDB table needs read response times in microseconds instead of milliseconds. Which feature?","DynamoDB Accelerator (DAX)",["AWS Global Accelerator","Amazon CloudFront","S3 Transfer Acceleration"],"DAX is an in-memory cache built only for DynamoDB.","DAX only speeds up DynamoDB. If the question doesn't mention DynamoDB, DAX is wrong, even if the word 'accelerator' sounds right.","DAX"),
+C("3.1","Remote employees need to connect their own laptops securely to resources inside a VPC. Which service?","AWS Client VPN",["AWS Site-to-Site VPN","AWS Direct Connect","Amazon Connect"],"Client VPN connects individual users. Site-to-Site VPN connects whole networks.","Individual laptops = Client VPN. Office or data center network = Site-to-Site VPN."),
+C("3.6","Users around the world upload large files to one S3 bucket, and uploads from far away are slow. Which feature speeds them up?","S3 Transfer Acceleration",["S3 Intelligent-Tiering","AWS DataSync","Amazon EBS"],"Uploads travel to the nearest edge location, then over the fast AWS network to the bucket.","Faster long-distance uploads into S3 = Transfer Acceleration. Faster downloads of website content = CloudFront."),
+C("1.4","Which service looks at actual EC2 usage and recommends instance types that fit better and cost less?","AWS Compute Optimizer",["Amazon Inspector","AWS Config","AWS Budgets"],"Uses machine learning on usage metrics to recommend rightsizing for EC2, Auto Scaling groups, EBS and Lambda.","Keywords: rightsizing recommendations based on usage."),
+C("3.3","Elastic Load Balancing spreads traffic across which targets?","Targets in multiple Availability Zones within one Region",["Multiple AWS Regions around the world","CloudFront edge locations","On-premises data centers only"],"A load balancer is regional. It spreads traffic across AZs, not across Regions.","ELB = inside one Region. For customers around the world, think multiple Regions and CloudFront.","ELB scope"),
+
+// ---- v2: choose-TWO questions (the format that cost the most points) ----
+C("3.3","Which TWO factors determine what you pay for AWS Lambda?",["Number of requests","How long the code runs (duration)"],["Number of functions in the account","Programming language used","Number of function versions"],"Lambda charges per request and per unit of run time (scaled by memory). Idle functions cost nothing.","Lambda = requests + duration.","Lambda pricing"),
+C("3.6","Which TWO describe Amazon S3?",["Object storage","Highly durable storage (11 nines)"],["A shared network file system","Block storage attached to one instance","A global service not tied to any Region"],"S3 stores objects in buckets and is designed for 99.999999999% durability. Each bucket lives in one Region.","Any option saying 'file system' is wrong for S3. 'Global' is a trap: bucket names are global, but buckets live in a Region.","S3 traits"),
+C("3.2","Which TWO are benefits of running EC2 instances across multiple Availability Zones?",["Removes a single point of failure","Increases application availability"],["Lower latency for users in other Regions","Lower operational cost","Automatic encryption of data"],"AZs are separate data centers in one Region. Spreading across them keeps the app running if one fails.","The two right answers often say the same idea two ways. Multi-AZ helps availability, not global latency.","Multi-AZ benefits"),
+C("3.2","A company has customers on several continents. Which TWO help reduce latency for them?",["Deploy the application in multiple AWS Regions","Use Amazon CloudFront edge locations"],["Use Elastic Load Balancing to route between Regions","Add more Availability Zones in one Region","Use larger EC2 instances"],"Regions and edge locations put the app and its content physically closer to users.","Worldwide users = Regions + CloudFront. ELB and AZs stay inside one Region.","Global latency"),
+C("2.3","Which TWO credentials are needed for programmatic access to AWS (CLI or SDK)?",["Access key ID","Secret access key"],["IAM user ID","Console password","Account ID"],"Programmatic access uses an access key pair: the access key ID and the secret access key.","It's what 'aws configure' asks for. Console sign-in uses a password; the CLI uses access keys.","Programmatic access"),
+C("2.1","Which TWO are the customer's responsibility under the shared responsibility model?",["Configuring security groups","Managing IAM users and permissions"],["Physical security of data centers","Patching the hypervisor","Patching the OS that Lambda runs on"],"Customers handle security IN the cloud: data, IAM, network rules and their own OS and apps.","Anything physical, or under a managed or serverless service, is AWS's job.","Customer duties"),
+C("2.1","Which TWO are AWS's responsibility under the shared responsibility model?",["Physical security of data centers","Patching the database engine on Amazon RDS"],["Encrypting customer data in S3","Configuring network ACLs","Writing IAM policies for users"],"AWS handles security OF the cloud, plus the parts of managed services it runs for you.","Settings you choose are always yours, even on managed services.","AWS duties"),
+C("1.1","Which TWO are benefits of the AWS Cloud?",["Trade fixed expense for variable expense","Go global in minutes"],["Guaranteed 100% uptime for every service","No security responsibilities for the customer","Prices fixed for life"],"The six advantages: variable expense, economies of scale, stop guessing capacity, speed and agility, no data center spending, and going global in minutes.","Absolute promises like 'guaranteed' or 'no responsibility' are almost always wrong.","Cloud benefits x2"),
+C("2.3","Which TWO are best practices for the root user?",["Enable MFA on the root user","Use IAM users or roles for daily tasks"],["Create access keys for the root user","Share root credentials with all admins","Use the root user for billing reports"],"Lock root away with MFA and use it only for the few tasks that require it.","Any answer that uses or shares root routinely is wrong.","Root practices"),
+C("1.3","Which TWO services help migrate an Oracle database to Amazon Aurora with minimal downtime?",["AWS Database Migration Service (DMS)","AWS Schema Conversion Tool (SCT)"],["AWS Application Migration Service (MGN)","AWS Snowball Edge","Amazon Athena"],"DMS moves the data while the source keeps running. SCT converts the schema when the database engine changes.","Data into an AWS database = DMS. Different engine = add SCT. Whole server to EC2 = MGN.","DMS + SCT"),
+C("4.1","Which TWO EC2 options give a discount in exchange for a 1- or 3-year commitment?",["Reserved Instances","Savings Plans"],["Spot Instances","On-Demand Instances","AWS Free Tier"],"Reserved Instances commit to an instance configuration; Savings Plans commit to a dollar amount per hour.","Spot is discounted too, but with no commitment, and it can be interrupted.","Commitment discounts"),
+C("4.2","Which TWO tools help you monitor and control AWS spending?",["AWS Budgets","AWS Cost Explorer"],["AWS CloudTrail","Amazon Inspector","AWS Artifact"],"Budgets alerts you on thresholds. Cost Explorer charts and analyzes spending.","Budgets = alerts. Cost Explorer = charts.","Cost tools"),
+C("2.4","Which TWO services are used to encrypt or protect data with encryption?",["AWS KMS","AWS Certificate Manager (ACM)"],["AWS Shield","Amazon GuardDuty","AWS Security Hub"],"KMS manages keys for encryption at rest. ACM provides TLS certificates for encryption in transit.","At rest = KMS. In transit = ACM certificates.","Encryption services"),
+C("2.2","Which TWO services help track and audit changes made in an AWS account?",["AWS CloudTrail","AWS Config"],["Amazon CloudWatch","AWS Artifact","Amazon Polly"],"CloudTrail records who made each API call. Config records how resources changed over time.","Who did it = CloudTrail. What changed = Config.","Audit pair"),
+C("1.2","Which TWO are pillars of the AWS Well-Architected Framework?",["Reliability","Sustainability"],["Scalability","Elasticity","Agility"],"The six pillars: operational excellence, security, reliability, performance efficiency, cost optimization and sustainability.","Scalability, elasticity and agility are cloud benefits, not pillars.","Pillars x2"),
+C("3.4","Which TWO are relational database services?",["Amazon RDS","Amazon Aurora"],["Amazon DynamoDB","Amazon EBS","Amazon ElastiCache"],"RDS and Aurora run SQL databases with tables and relationships.","DynamoDB = NoSQL. EBS = a disk. ElastiCache = a cache.","Relational pair"),
+C("3.5","Which TWO can connect an on-premises data center to a VPC?",["AWS Site-to-Site VPN","AWS Direct Connect"],["Amazon CloudFront","AWS Client VPN","Amazon Route 53"],"Site-to-Site VPN is encrypted over the internet. Direct Connect is a private dedicated line.","Client VPN connects individual laptops, not a whole data center.","Hybrid links"),
+C("4.3","Which TWO support plans include access to a Technical Account Manager?",["Enterprise On-Ramp","Enterprise"],["Business","Developer","Basic"],"Enterprise On-Ramp gives a pool of TAMs. Enterprise gives a designated TAM.","TAM = the two Enterprise plans only.","TAM plans"),
+C("3.7","Which TWO services work with spoken audio?",["Amazon Polly","Amazon Transcribe"],["Amazon Textract","Amazon Rekognition","Amazon Comprehend"],"Polly turns text into speech. Transcribe turns speech into text.","Textract reads documents, Rekognition sees images, Comprehend reads text.","Audio pair"),
+C("2.4","Which TWO services automatically find security problems in your AWS environment?",["Amazon GuardDuty","Amazon Inspector"],["AWS Artifact","AWS Budgets","Amazon Polly"],"GuardDuty detects active threats. Inspector finds software vulnerabilities.","Threats happening now = GuardDuty. Holes in your software = Inspector.","Detection pair"),
 ];
 const seen=new Set();
 CARDS.forEach(c=>{let id="t"+c.t.replace(".","")+"-"+(c.n||c.a).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");while(seen.has(id))id+="x";seen.add(id);c.id=id});
 
+// ---- v2: reworded versions of key questions, so you learn the idea and not one sentence ----
+const VARIANTS={
+ "t43-aws-trusted-advisor":["Which service flags security groups that leave ports open to the entire internet?","Which service checks things like root MFA, public S3 buckets and idle resources, then recommends fixes?"],
+ "t24-aws-certificate-manager":["A website must protect data while it travels between browsers and the load balancer. Which service provides what's needed?","Which service is used to set up encryption in transit for a web application?"],
+ "t35-amazon-cloudfront":["Images on a site hosted in one S3 bucket load slowly for users on other continents. Which service fixes this?","A company serves images and videos from S3 to viewers worldwide and wants copies cached close to the viewers. Which service?"],
+ "t41-spot-instances":["Which pricing option uses AWS's spare EC2 capacity at a steep discount?","A rendering job can stop and restart at any time. Which option buys unused EC2 capacity cheaply?"],
+ "t34-amazon-rds":["An online store needs a managed relational database to record customer orders. Which service?"],
+ "t34-amazon-aurora":["A company needs a relational database on AWS with high performance and high availability built in. Which AWS-built service?"],
+ "t22-aws-cloudtrail":["Which service shows which IAM user stopped an EC2 instance yesterday?","An auditor asks for a log of every API call made in the account. Which service?"],
+ "t22-aws-organizations":["Each department has its own AWS account and payment method. The company wants central governance and one bill. What should it use?"],
+ "t24-amazon-inspector":["Which service scans workloads for known vulnerabilities and unintended network exposure?"],
+ "t35-nat-gateway":["Resources in a private subnet need outbound-only internet access. What do you add?"],
+ "t33-aws-fargate":["Which serverless compute engine runs containers for ECS and EKS without managing EC2 instances?"],
+ "t24-amazon-guardduty":["Which service detects unusual API calls and possible compromised instances by analyzing logs?"],
+ "t36-amazon-ebs":["Which service provides persistent block storage volumes for EC2 instances?"],
+ "t33-aws-lambda":["Which service runs code only when triggered, with no servers to manage and no charge when idle?"]
+};
+// Extra wrong options; each question shows 3 picked at random, so you can't memorize the option list
+const EXTRA_W={
+ "t43-aws-trusted-advisor":["AWS IAM","Amazon CloudWatch","AWS CloudTrail"],
+ "t24-aws-certificate-manager":["AWS Security Hub","AWS Shield","Amazon Macie"],
+ "t35-amazon-cloudfront":["DynamoDB Accelerator (DAX)","AWS Elastic Beanstalk","Elastic Load Balancing"],
+ "t41-spot-instances":["Dedicated Instances","Savings Plans"],
+ "t34-amazon-rds":["Amazon EBS","AWS Global Accelerator"],
+ "t34-amazon-aurora":["Amazon EBS","Amazon S3"],
+ "t22-aws-cloudtrail":["AWS Trusted Advisor","Amazon Inspector"],
+ "t22-aws-organizations":["AWS Systems Manager","AWS Cost and Usage Report","AWS IAM Identity Center"],
+ "t24-amazon-inspector":["AWS Trusted Advisor","AWS Shield"],
+ "t35-nat-gateway":["Network ACL","AWS Direct Connect"],
+ "t33-aws-fargate":["AWS Lambda","Amazon Lightsail"],
+ "t36-amazon-ebs":["Instance store","Amazon S3 Glacier"]
+};
+CARDS.forEach(c=>{c.qs=[c.q,...(VARIANTS[c.id]||[])];if(EXTRA_W[c.id])c.w=c.w.concat(EXTRA_W[c.id])});
+const isMulti=c=>Array.isArray(c.a);
+const ansText=c=>isMulti(c)?c.a.join(" + "):c.a;
+const pickQ=c=>c.qs[Math.floor(Math.random()*c.qs.length)];
+function buildOpts(c){return shuffle([...(isMulti(c)?c.a:[c.a]),...shuffle(c.w).slice(0,3)])}
+function isRight(c,chosen){return isMulti(c)?chosen.length===2&&chosen.every(t=>c.a.includes(t)):chosen.length===1&&chosen[0]===c.a}
+// "Why not" help: if a wrong option is the answer to another card, say what that service is actually for
+const answerOf={};CARDS.forEach(c=>{if(!isMulti(c)&&!answerOf[c.a])answerOf[c.a]=c});
+function whyNot(t){const k=answerOf[t];return k?"Why not "+t+"? It's the answer to: “"+k.q+"”":null}
 const RAR=["Unseen","Bronze","Silver","Gold","Hero"],RPTS=[0,10,30,60,100];
 const MAX=CARDS.length*100;
 const LV=[0,.03,.08,.15,.24,.35,.48,.62,.77,.9].map(f=>Math.round(f*MAX));
@@ -572,21 +652,23 @@ function readiness(){
   const have=doms.filter(d=>d.acc!=null),wsum=have.reduce((a,d)=>a+d.w,0);
   const predicted=wsum?Math.round(have.reduce((a,d)=>a+d.w*d.acc,0)/wsum*100):null;
   const seenAll=doms.reduce((a,d)=>a+d.seen,0),coverage=seenAll/CARDS.length;
-  const full=[...S.mocks.map(m=>({at:m.at||0,d:m.d,s:m.pct,src:"mock exam"})),...S.practice.map(p=>({at:p.at||0,d:p.d,s:p.s,src:"official practice exam"}))].sort((a,b)=>a.at-b.at);
-  const latest=full.length?full[full.length-1]:null;
+  const outs=S.practice.slice().sort((a,b)=>(a.at||0)-(b.at||0)),latest=outs.length?outs[outs.length-1]:null;
+  const mocks=S.mocks.slice().sort((a,b)=>a.at-b.at),mock=mocks.length?mocks[mocks.length-1]:null;
   const missing=doms.filter(d=>d.acc==null);
   const checks=[
-    {ok:predicted!=null&&!missing.length&&predicted>=80,text:"Predicted score 80% or higher",detail:predicted==null?"not enough data yet":predicted+"% now"+(missing.length?" (still missing "+missing.map(d=>d.name).join(", ")+")":"")},
+    {ok:predicted!=null&&!missing.length&&predicted>=80,text:"Game first-try score 80% or higher",detail:predicted==null?"not enough data yet":predicted+"% now"+(missing.length?" (still missing "+missing.map(d=>d.name).join(", ")+")":"")},
     {ok:coverage>=.9,text:"Seen at least 90% of the cards",detail:seenAll+" of "+CARDS.length+" seen"},
-    {ok:!!latest&&latest.s>=80,text:"Latest full practice exam 80% or higher",detail:latest?latest.s+"% on your "+latest.src+" ("+latest.d+")":"none yet"}
+    {ok:!!mock&&mock.pct>=80,text:"In-game Mock exam 80% or higher",detail:mock?mock.pct+"% on "+mock.d:"none yet"},
+    {ok:!!latest&&latest.s>=80,text:"Outside practice exam 80% or higher (one you haven't reviewed)",detail:latest?latest.s+"% on "+latest.d:"none yet"}
   ];
   const ready=checks.every(c=>c.ok);
-  return {doms,predicted,coverage,seenAll,latest,missing,checks,ready,total:predicted};
+  return {doms,predicted,coverage,seenAll,latest,mock,missing,checks,ready,total:predicted};
 }
 function readyState(R){
   if(R.ready)return ["Ready to book","var(--hero)"];
+  if(R.latest&&R.latest.s<70)return ["Not ready yet","var(--bad)"];
   if(R.predicted==null||R.missing.length||R.seenAll<30)return ["Need more data","var(--muted)"];
-  if(R.predicted>=80)return ["On track","var(--good)"];
+  if(R.predicted>=80)return [R.latest&&R.latest.s>=80?"On track":"Verify outside","var(--good)"];
   if(R.predicted>=70)return ["Borderline","var(--gold)"];
   return ["Not ready yet","var(--bad)"];
 }
@@ -605,14 +687,15 @@ function renderReady(){
     top.append(el("b",null,d.name+" · "+d.w+"% of exam"),el("span",null,d.acc==null?"Need "+(5-d.seen)+" more cards · "+d.seen+"/"+d.n+" seen":Math.round(d.acc*100)+"% first-try · "+d.seen+"/"+d.n+" seen"));
     const bar=el("div","bar"),fill=el("i");fill.style.width=(d.acc==null?0:Math.round(d.acc*100))+"%";fill.style.background=d.acc==null?"transparent":accColor(d.acc);bar.append(fill);
     row.append(top,bar);box.append(row)});
-  const ch=$("checks");ch.innerHTML="";ch.append(el("strong",null,"Book the exam when all three are checked:"));
+  const ch=$("checks");ch.innerHTML="";ch.append(el("strong",null,"Book the exam when all four are checked:"));
   R.checks.forEach(c=>{const r=el("div","check"+(c.ok?" done":""));const t=el("span");const b=el("b",null,c.text);t.append(b,document.createTextNode(" · "+c.detail));r.append(el("i",null,c.ok?"✓":""),t);ch.append(r)});
   const need=d=>d.acc==null?1e9+d.w:d.w*(1-d.acc*(d.seen/d.n));
   const worst=R.doms.slice().sort((a,b)=>need(b)-need(a))[0];
   const tScore=t=>{const l=CARDS.filter(c=>c.t===t);return l.filter(c=>!S.cold[c.id]||!S.cold[c.id].ok).length/l.length};
   gapTopic=Object.keys(TOPICS).filter(t=>t[0]===worst.k).sort((a,b)=>tScore(b)-tScore(a))[0];
   $("gapText").textContent=(worst.acc==null?"Not tested enough yet: ":"Biggest gap: ")+worst.name+". Train "+gapTopic+" · "+TOPICS[gapTopic]+" next.";
-  const lp=S.practice[S.practice.length-1];$("practiceNote").textContent=lp?"Last saved: "+lp.s+"% on "+lp.d:"";
+  const lp=R.latest;$("practiceNote").textContent=lp?"Last saved: "+lp.s+"% on "+lp.d:"";
+  $("outPct").textContent=lp?lp.s+"%":"–";$("outPct").style.color=lp?accColor(lp.s/100):"var(--muted)";$("outNote").textContent=lp?lp.d:"none yet";
 }
 function renderHub(){
   $("cardCount").textContent=CARDS.length;
@@ -648,7 +731,12 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 
 // Quick match always covers every exam domain: 2 Cloud Concepts, 3 Security, 3 Technology, 2 Billing & Support
 const QUICK_SLOTS=[["1",2],["2",3],["3",3],["4",2]];
-function quickDeck(){return shuffle(QUICK_SLOTS.flatMap(([k,n])=>pick(CARDS.filter(c=>c.t[0]===k),n)))}
+function quickDeck(){
+  const deck=QUICK_SLOTS.flatMap(([k,n])=>pick(CARDS.filter(c=>c.t[0]===k&&!isMulti(c)),n));
+  const multis=pick(CARDS.filter(isMulti),2);
+  multis.forEach((m,i)=>{deck[i*5+Math.floor(Math.random()*5)]=m});
+  return shuffle(deck);
+}
 let M=null,lastMode=null,lastMissed=[];
 function startMatch(mode,topic,cards){
   const second=mode==="second";
@@ -665,16 +753,24 @@ function renderHud(){
   $("mult").title="Streak multiplier for the next correct answer";renderDots();
 }
 function renderQ(){
-  const c=M.qs[M.i];M.answered=false;M.opts=shuffle([c.a,...c.w]);
-  $("qtopic").textContent=c.t+" · "+TOPICS[c.t];$("qtext").textContent=c.q;
+  const c=M.qs[M.i],multi=isMulti(c);M.answered=false;M.opts=buildOpts(c);M.sel=[];M.qtext=pickQ(c);
+  $("qtopic").textContent=c.t+" · "+TOPICS[c.t];$("qtext").textContent=M.qtext;$("qPick2").hidden=!multi;
   const o=$("opts");o.innerHTML="";
-  M.opts.forEach((t,i)=>{const b=el("button","opt");b.append(el("span","l",String(i+1)),el("span",null,t));b.onclick=()=>answer(i);o.append(b)});
+  M.opts.forEach((t,i)=>{const b=el("button","opt");b.append(el("span","l",String(i+1)),el("span",null,t));b.onclick=()=>multi?toggleSel(i):answer([i]);o.append(b)});
+  $("submitBtn").hidden=!multi;$("submitBtn").disabled=true;
   $("fb").hidden=true;renderHud();
   const first=o.querySelector("button");if(first)first.focus({preventScroll:true});
 }
-function answer(i){
+function toggleSel(i){
+  if(M.answered)return;const k=M.sel.indexOf(i);
+  if(k>=0)M.sel.splice(k,1);else{M.sel.push(i);if(M.sel.length>2)M.sel.shift()}
+  [...$("opts").children].forEach((b,j)=>{const on=M.sel.includes(j);b.classList.toggle("sel",on);b.setAttribute("aria-pressed",on)});
+  $("submitBtn").disabled=M.sel.length!==2;
+}
+function answer(idx){
   if(M.answered)return;M.answered=true;
-  const c=M.qs[M.i],ok=M.opts[i]===c.a;let upg="";
+  const c=M.qs[M.i],chosen=idx.map(i=>M.opts[i]),ok=isRight(c,chosen);let upg="";
+  $("submitBtn").hidden=true;
   if(M.second){
     if(ok){M.streak++;M.bestStreak=Math.max(M.bestStreak,M.streak);const pts=100*multOf(M.streak);M.score+=pts;$("verdict").textContent="Correct  +"+pts;$("verdict").className="verdict ok"}
     else{M.streak=0;$("verdict").textContent="Not quite";$("verdict").className="verdict no"}
@@ -693,8 +789,12 @@ function answer(i){
   }
   }
   M.res[M.i]={c,ok};if(!M.second){recordCold(c,ok);S.hist.push({t:c.t,ok});if(S.hist.length>400)S.hist=S.hist.slice(-400)}saveLocal();
-  [...$("opts").children].forEach((b,j)=>{b.disabled=true;if(M.opts[j]===c.a)b.classList.add("correct");else if(j===i)b.classList.add("wrong");else b.classList.add("dim")});
-  $("fbAns").textContent=c.a;$("fbDetail").textContent=c.d;$("fbTipText").textContent=c.x;$("fbTip").hidden=!c.x;$("fbUpg").textContent=upg;
+  const rightSet=isMulti(c)?c.a:[c.a];
+  [...$("opts").children].forEach((b,j)=>{b.disabled=true;b.classList.remove("sel");if(rightSet.includes(M.opts[j]))b.classList.add("correct");else if(idx.includes(j))b.classList.add("wrong");else b.classList.add("dim")});
+  const why=$("fbWhy");why.innerHTML="";
+  if(!ok){chosen.filter(t=>!rightSet.includes(t)).forEach(t=>{const w=whyNot(t);if(w)why.append(el("span",null,w))});
+    if(isMulti(c)&&chosen.some(t=>rightSet.includes(t)))why.append(el("span",null,"You had one of the two. Choose-TWO questions only count when both are right, so look for the two options that support each other."))}
+  $("fbAns").textContent=ansText(c);$("fbDetail").textContent=c.d;$("fbTipText").textContent=c.x;$("fbTip").hidden=!c.x;$("fbUpg").textContent=upg;
   $("nextBtn").textContent=M.i===M.qs.length-1?"See results":"Next question";
   $("fb").hidden=false;renderHud();$("mscore").textContent=fmt(M.score);$("nextBtn").focus({preventScroll:true});
 }
@@ -715,14 +815,14 @@ function endMatch(){
   $("rCorrect").textContent=played.filter(r=>r.ok).length+"/"+played.length;
   $("rStreak").textContent=M.bestStreak;$("rLvl").textContent=lv;
   const rd=readiness().total,rr=$("rReady");rr.innerHTML="";const f=x=>x==null?"not enough data":x+"%";
-  const diff=(rd!=null&&M.readyBefore!=null)?rd-M.readyBefore:0;rr.append(el("span",null,"Predicted exam score"),el("strong",null,f(M.readyBefore)+" → "+f(rd)+(diff>0?"  (+"+diff+")":diff<0?"  ("+diff+")":"")));
+  const diff=(rd!=null&&M.readyBefore!=null)?rd-M.readyBefore:0;rr.append(el("span",null,"Game first-try score"),el("strong",null,f(M.readyBefore)+" → "+f(rd)+(diff>0?"  (+"+diff+")":diff<0?"  ("+diff+")":"")));
   const lu=$("rLevelUp");lu.innerHTML="";
   if(lv>M.lvBefore){const d=el("div","banner");d.append(el("strong",null,"Gallery level up: "+lv),el("span",null,"Keep collecting."));lu.append(d)}
   const ups=$("rUps");ups.innerHTML="";const col=["","var(--bronze)","var(--silver)","var(--goldc)","var(--hero)"];
-  M.ups.forEach(u=>{const s=el("span","upchip",(u.c.n||u.c.a)+" → "+RAR[u.to]);s.style.background=col[u.to];ups.append(s)});
+  M.ups.forEach(u=>{const s=el("span","upchip",(u.c.n||ansText(u.c))+" → "+RAR[u.to]);s.style.background=col[u.to];ups.append(s)});
   $("rUpWrap").hidden=!M.ups.length;
   const miss=$("rMiss");miss.innerHTML="";
-  played.filter(r=>!r.ok).forEach(r=>{const m=el("div","miss");m.append(el("div",null,r.c.q),el("div","a",r.c.a),el("div","muted",r.c.x||r.c.d));miss.append(m)});
+  played.filter(r=>!r.ok).forEach(r=>{const m=el("div","miss");m.append(el("div",null,r.c.q),el("div","a",ansText(r.c)),el("div","muted",r.c.x||r.c.d));miss.append(m)});
   $("rMissWrap").hidden=!miss.children.length;
   show("results");
 }
@@ -734,7 +834,7 @@ function renderGallery(){
     const h=el("div","row");h.append(el("span","grade "+gradeOf(list),gradeOf(list)),el("h3",null,t+" · "+TOPICS[t]));
     const grid=el("div","grid");
     list.forEach(c=>{const m=cs(c).m,locked=!cs(c).right;const p=el("div","pcard m"+(locked?0:m));
-      p.append(el("span","pc",c.t),el("span","pn",locked?"?":(c.n||c.a)),el("span","pr",locked?"Unseen":RAR[m]||"Unseen"));
+      p.append(el("span","pc",c.t),el("span","pn",locked?"?":(c.n||ansText(c))),el("span","pr",locked?"Unseen":RAR[m]||"Unseen"));
       p.title=locked?"Answer this card right to reveal it":c.q;grid.append(p)});
     w.append(h,grid);g.append(w);
   }
@@ -742,7 +842,7 @@ function renderGallery(){
 }
 
 // ---------- Mock exam ----------
-const MOCK_KEY="cloud-gallery-mock-v1",MOCK_SLOTS={"1":16,"2":19,"3":22,"4":8},MOCK_MS=90*60*1000;
+const MOCK_KEY="cloud-gallery-mock-v2",MOCK_SLOTS={"1":16,"2":19,"3":22,"4":8},MOCK_MS=90*60*1000;
 let MX=null,mxTimer=null;
 const byId=Object.fromEntries(CARDS.map(c=>[c.id,c]));
 function mxSave(){try{if(MX)localStorage.setItem(MOCK_KEY,JSON.stringify(MX));else localStorage.removeItem(MOCK_KEY)}catch(e){}}
@@ -751,7 +851,7 @@ function startMock(){
   MX=mxLoad();
   if(!MX){
     const ids=shuffle(Object.entries(MOCK_SLOTS).flatMap(([k,n])=>shuffle(CARDS.filter(c=>c.t[0]===k)).slice(0,n))).map(c=>c.id);
-    MX={ids,opts:ids.map(id=>shuffle([byId[id].a,...byId[id].w])),ans:ids.map(()=>null),flag:ids.map(()=>false),i:0,startAt:Date.now(),endAt:Date.now()+MOCK_MS};
+    MX={ids,qtext:ids.map(id=>pickQ(byId[id])),opts:ids.map(id=>buildOpts(byId[id])),ans:ids.map(()=>null),flag:ids.map(()=>false),i:0,startAt:Date.now(),endAt:Date.now()+MOCK_MS};
   }
   if(Date.now()>=MX.endAt){gradeMock();return}
   mxSave();show("mock");$("mkConfirm").hidden=true;renderMock();
@@ -767,15 +867,22 @@ function renderMock(){
   const i=MX.i,c=byId[MX.ids[i]],n=MX.ids.length;
   $("mkNum").textContent="Question "+(i+1)+" of "+n;
   $("mkDone").textContent=MX.ans.filter(a=>a!=null).length+" answered · "+MX.flag.filter(Boolean).length+" flagged";
-  $("mkText").textContent=c.q;
+  $("mkText").textContent=MX.qtext?MX.qtext[i]:c.q;$("mkPick2").hidden=!isMulti(c);
   const o=$("mkOpts");o.innerHTML="";
-  MX.opts[i].forEach((t,j)=>{const b=el("button","opt"+(MX.ans[i]===j?" sel":""));b.setAttribute("aria-pressed",MX.ans[i]===j);b.append(el("span","l",String(j+1)),el("span",null,t));b.onclick=()=>mockAnswer(j);o.append(b)});
+  const picked=j=>Array.isArray(MX.ans[i])?MX.ans[i].includes(j):MX.ans[i]===j;
+  MX.opts[i].forEach((t,j)=>{const b=el("button","opt"+(picked(j)?" sel":""));b.setAttribute("aria-pressed",picked(j));b.append(el("span","l",String(j+1)),el("span",null,t));b.onclick=()=>mockAnswer(j);o.append(b)});
   $("mkPrev").disabled=i===0;$("mkNext").textContent=i===n-1?"Review all":"Next →";
   $("mkFlag").textContent=MX.flag[i]?"Flagged":"Flag for review";$("mkFlag").className="btn"+(MX.flag[i]?" flagged":"");
   const g=$("mkGrid");g.innerHTML="";
   MX.ids.forEach((_,j)=>{const b=el("button","nq"+(MX.ans[j]!=null?" done":"")+(MX.flag[j]?" flag":"")+(j===i?" cur":""),String(j+1));b.setAttribute("aria-label","Question "+(j+1)+(MX.ans[j]!=null?", answered":"")+(MX.flag[j]?", flagged":""));b.onclick=()=>{MX.i=j;mxSave();renderMock()};g.append(b)});
 }
-function mockAnswer(j){MX.ans[MX.i]=j;mxSave();renderMock()}
+function mockAnswer(j){
+  const c=byId[MX.ids[MX.i]];
+  if(j>=MX.opts[MX.i].length)return;
+  if(isMulti(c)){let a=Array.isArray(MX.ans[MX.i])?MX.ans[MX.i].slice():[];const k=a.indexOf(j);if(k>=0)a.splice(k,1);else{a.push(j);if(a.length>2)a.shift()}MX.ans[MX.i]=a.length?a:null}
+  else MX.ans[MX.i]=j;
+  mxSave();renderMock();
+}
 function mockMove(d){const n=MX.ids.length;if(d>0&&MX.i===n-1){$("mkGrid").scrollIntoView({behavior:"smooth",block:"center"});return}MX.i=Math.max(0,Math.min(n-1,MX.i+d));mxSave();renderMock();window.scrollTo(0,0)}
 function askSubmit(){
   const blank=MX.ans.filter(a=>a==null).length,fl=MX.flag.filter(Boolean).length;
@@ -784,7 +891,7 @@ function askSubmit(){
 }
 function gradeMock(){
   clearInterval(mxTimer);if(!MX)return;
-  const n=MX.ids.length,res=MX.ids.map((id,i)=>{const c=byId[id],a=MX.ans[i];return {c,a:a==null?null:MX.opts[i][a],ok:a!=null&&MX.opts[i][a]===c.a}});
+  const n=MX.ids.length,res=MX.ids.map((id,i)=>{const c=byId[id],a=MX.ans[i];const chosen=a==null?[]:(Array.isArray(a)?a:[a]).map(j=>MX.opts[i][j]);return {c,q:MX.qtext?MX.qtext[i]:c.q,a:chosen.length?chosen.join(" + "):null,ok:isRight(c,chosen)}});
   res.forEach(r=>{if(r.a!=null)recordCold(r.c,r.ok)});
   const correct=res.filter(r=>r.ok).length,pct=Math.round(correct/n*100);
   const doms={};Object.keys(DOMS).forEach(k=>{const l=res.filter(r=>r.c.t[0]===k);doms[k]=[l.filter(r=>r.ok).length,l.length]});
@@ -801,7 +908,7 @@ function gradeMock(){
     top.append(el("b",null,DOMS[k].name+" · "+DOMS[k].w+"% of exam"),el("span",null,c+"/"+t+" · "+Math.round(a*100)+"%"));
     const bar=el("div","bar"),fill=el("i");fill.style.width=Math.round(a*100)+"%";fill.style.background=accColor(a);bar.append(fill);row.append(top,bar);md.append(row)});
   const miss=$("mrMiss");miss.innerHTML="";
-  res.filter(r=>!r.ok).forEach(r=>{const m=el("div","miss");m.append(el("div",null,r.c.q),el("div","yours",r.a==null?"Not answered":"Your answer: "+r.a),el("div","a","Correct: "+r.c.a),el("div","muted",r.c.x||r.c.d));miss.append(m)});
+  res.filter(r=>!r.ok).forEach(r=>{const m=el("div","miss");m.append(el("div",null,r.q),el("div","yours",r.a==null?"Not answered":"Your answer: "+r.a),el("div","a","Correct: "+ansText(r.c)),el("div","muted",r.c.x||r.c.d));miss.append(m)});
   $("mrMissWrap").hidden=!miss.children.length;
   show("mockres");
 }
@@ -816,6 +923,7 @@ $("quickBtn").onclick=()=>startMatch("quick");
 $("weakBtn").onclick=()=>startMatch("weak");
 $("topicBtn").onclick=()=>startMatch("topic",$("topicSel").value);
 $("nextBtn").onclick=next;
+$("submitBtn").onclick=()=>{if(M&&!M.answered&&M.sel.length===2)answer(M.sel.slice())};
 $("endBtn").onclick=endMatch;
 $("gapBtn").onclick=()=>{if(gapTopic)startMatch("topic",gapTopic)};
 $("practiceBtn").onclick=()=>{const n=Math.round(Number($("practiceIn").value));
@@ -832,14 +940,15 @@ $("resetBtn").onclick=()=>{
 document.addEventListener("keydown",e=>{
   if(e.metaKey||e.ctrlKey||e.altKey)return;
   if(!$("mock").hidden&&MX&&e.target.tagName!=="INPUT"){
-    if(/^[1-4]$/.test(e.key)){e.preventDefault();mockAnswer(+e.key-1)}
+    if(/^[1-5]$/.test(e.key)){e.preventDefault();mockAnswer(+e.key-1)}
     else if(e.key==="ArrowRight"){e.preventDefault();mockMove(1)}
     else if(e.key==="ArrowLeft"){e.preventDefault();mockMove(-1)}
     else if(e.key==="f"||e.key==="F"){e.preventDefault();$("mkFlag").click()}
     return;
   }
   if($("match").hidden)return;
-  if(!M.answered&&/^[1-4]$/.test(e.key)){e.preventDefault();answer(+e.key-1)}
+  if(!M.answered&&/^[1-5]$/.test(e.key)){const i=+e.key-1;if(i>=M.opts.length)return;e.preventDefault();isMulti(M.qs[M.i])?toggleSel(i):answer([i])}
+  else if(!M.answered&&e.key==="Enter"&&isMulti(M.qs[M.i])&&M.sel.length===2&&e.target.tagName!=="BUTTON"){e.preventDefault();answer(M.sel.slice())}
   else if(M.answered&&e.key==="Enter"&&e.target.tagName!=="BUTTON"){e.preventDefault();next()}
 });
 {const r=mxLoad();if(r&&Date.now()>=r.endAt){MX=r;gradeMock()}else renderHub()}

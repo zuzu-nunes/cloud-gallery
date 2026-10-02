@@ -6,7 +6,10 @@ I built it while studying for CLF-C02 after scoring 50% on my first cold practic
 
 ## Features
 
-- **170 multiple-choice questions** covering all 19 task statements in the CLF-C02 exam guide, each with an explanation and an exam tip. Wrong answers are look-alike services (for example GuardDuty vs. Inspector vs. Detective), like on the real exam.
+- **197 questions** covering all 19 task statements in the CLF-C02 exam guide, each with an explanation and an exam tip. Wrong answers are look-alike services (for example GuardDuty vs. Inspector vs. Detective), like on the real exam.
+- **Choose-TWO questions**, the multiple-response format used on the real exam.
+- **Reworded variants and rotating wrong answers** on key questions, so you learn the concept instead of memorizing one sentence or one option list.
+- **"Why not" feedback:** when you pick a wrong service, it tells you what that service is actually for.
 - **Spaced repetition through card levels.** Cards go Unseen → Bronze → Silver → Gold → Hero, and each card can level up only once per day, so reaching Hero takes four separate days of correct answers.
 - **Match modes:**
   - **Quick match:** 10 questions that always cover all four exam domains, weighted toward your weakest cards.
@@ -14,10 +17,11 @@ I built it while studying for CLF-C02 after scoring 50% on my first cold practic
   - **Topic training:** one exam task at a time.
   - **Second leg:** replays only the questions you missed in the last match. Review only, so card levels don't change.
   - **Mock exam:** 65 questions in 90 minutes with a timer, weighted like the real exam. Includes flag-for-review and a question navigator, and shows no answers until you submit.
-- **Exam readiness meter.** It predicts your exam score from your **first answer to each card each day**, so replaying cards can't inflate it. Domains are weighted 24 / 30 / 34 / 12 like the real exam. A three-item checklist decides when to book:
-  1. Predicted score of 80% or higher
+- **Exam readiness checklist.** The game score uses only your **first answer to each card each day**, weighted 24 / 30 / 34 / 12 like the real exam. Because repeated practice inflates any game score (mine read 91% the same day I scored 45% on AWS's official practice set), booking also requires outside proof. All four must be checked:
+  1. Game first-try score of 80% or higher
   2. At least 90% of the cards seen
-  3. Latest full practice exam of 80% or higher
+  3. In-game Mock exam of 80% or higher
+  4. An outside practice exam (AWS official or third-party, not one already reviewed) of 80% or higher
 
 ## Running it
 
