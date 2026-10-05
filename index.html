@@ -226,7 +226,8 @@ footer{font-size:12px;color:var(--muted)}
           <select id="topicSel"></select>
           <button class="btn" id="topicBtn">Kick off</button>
         </div>
-        <button class="mode" id="mockBtn"><span class="t" id="mockTitle">Mock exam</span><span class="d" id="mockDesc">65 questions in 90 minutes, weighted like the real exam. No answers until you submit. Card levels and XP don't change.</span></button>
+        <button class="mode" id="drillBtn"><span class="t">Choose-TWO drill</span><span class="d">10 choose-TWO questions in a row. Mark each option true or false, and you should end up with exactly two trues.</span></button>
+        <button class="mode" id="mockBtn" style="grid-column:1/-1"><span class="t" id="mockTitle">Mock exam</span><span class="d" id="mockDesc">65 questions in 90 minutes, weighted like the real exam. No answers until you submit. Card levels and XP don't change.</span></button>
       </div>
       <p class="note">Each card can level up once per day. Card levels are for the game; they don't affect your exam readiness.</p>
     </div>
@@ -247,6 +248,7 @@ footer{font-size:12px;color:var(--muted)}
     <div class="panel qcard">
       <span class="chip" id="qtopic"></span>
       <span class="pick2" id="qPick2" hidden>Choose TWO</span>
+      <span class="note" id="q2hint" hidden style="margin:0">Go through each option: true or false for this question? You should end with exactly two trues.</span>
       <p class="question" id="qtext"></p>
       <div class="opts" id="opts"></div>
       <button class="btn primary" id="submitBtn" hidden disabled style="justify-self:start">Submit answer</button>
@@ -741,7 +743,7 @@ let M=null,lastMode=null,lastMissed=[];
 function startMatch(mode,topic,cards){
   const second=mode==="second";
   if(!second)lastMode={mode,topic};
-  const pool=mode==="weak"?weakPool():mode==="topic"?CARDS.filter(c=>c.t===topic):CARDS;
+  const pool=mode==="weak"?weakPool():mode==="topic"?CARDS.filter(c=>c.t===topic):mode==="multi"?CARDS.filter(isMulti):CARDS;
   M={second,qs:second?shuffle(cards):mode==="quick"?quickDeck():pick(pool,Math.min(10,pool.length)),i:0,score:0,streak:0,bestStreak:0,res:[],ups:[],answered:false,opts:[],lvBefore:levelOf(galleryScore()),readyBefore:readiness().total};
   show("match");renderQ();
 }
@@ -754,7 +756,7 @@ function renderHud(){
 }
 function renderQ(){
   const c=M.qs[M.i],multi=isMulti(c);M.answered=false;M.opts=buildOpts(c);M.sel=[];M.qtext=pickQ(c);
-  $("qtopic").textContent=c.t+" · "+TOPICS[c.t];$("qtext").textContent=M.qtext;$("qPick2").hidden=!multi;
+  $("qtopic").textContent=c.t+" · "+TOPICS[c.t];$("qtext").textContent=M.qtext;$("qPick2").hidden=!multi;$("q2hint").hidden=!multi;
   const o=$("opts");o.innerHTML="";
   M.opts.forEach((t,i)=>{const b=el("button","opt");b.append(el("span","l",String(i+1)),el("span",null,t));b.onclick=()=>multi?toggleSel(i):answer([i]);o.append(b)});
   $("submitBtn").hidden=!multi;$("submitBtn").disabled=true;
@@ -807,7 +809,7 @@ function endMatch(){
     saveLocal();pushDb();
   }
   const lv=levelOf(galleryScore());
-  $("rEyebrow").textContent=M.second?"Second leg · full time":"Full time";
+  $("rEyebrow").textContent=M.second?"Second leg · full time":lastMode&&lastMode.mode==="multi"?"Choose-TWO drill · full time":"Full time";
   const missedCards=played.filter(r=>!r.ok).map(r=>r.c);lastMissed=missedCards;
   $("legPanel").hidden=!missedCards.length;$("againBtn").className="btn"+(missedCards.length?"":" primary");
   $("legDesc").textContent=missedCards.length?(M.second?"Still missed "+missedCards.length+". Run them again until you get them all.":"Replay only the "+missedCards.length+" question"+(missedCards.length===1?"":"s")+" you missed, with the answers in a new order. Review only: card levels don't change."):"";
@@ -920,6 +922,7 @@ $("mkExit").onclick=()=>{clearInterval(mxTimer);mxSave();MX=null;renderHub()};
 $("mrHub").onclick=renderHub;
 function renderMockBtn(){const r=mxLoad();if(r&&Date.now()<r.endAt){$("mockTitle").textContent="Resume mock exam";$("mockDesc").textContent=Math.ceil((r.endAt-Date.now())/60000)+" minutes left · "+r.ans.filter(a=>a!=null).length+" of "+r.ids.length+" answered."}else{$("mockTitle").textContent="Mock exam";$("mockDesc").textContent="65 questions in 90 minutes, weighted like the real exam. No answers until you submit. Card levels and XP don't change."}}
 $("quickBtn").onclick=()=>startMatch("quick");
+$("drillBtn").onclick=()=>startMatch("multi");
 $("weakBtn").onclick=()=>startMatch("weak");
 $("topicBtn").onclick=()=>startMatch("topic",$("topicSel").value);
 $("nextBtn").onclick=next;

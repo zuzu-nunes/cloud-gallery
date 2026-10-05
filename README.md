@@ -15,6 +15,7 @@ I built it while studying for CLF-C02 after scoring 50% on my first cold practic
   - **Quick match:** 10 questions that always cover all four exam domains, weighted toward your weakest cards.
   - **Weak spots:** only cards you've missed.
   - **Topic training:** one exam task at a time.
+  - **Choose-TWO drill:** 10 multiple-response questions in a row, with a true/false method hint.
   - **Second leg:** replays only the questions you missed in the last match. Review only, so card levels don't change.
   - **Mock exam:** 65 questions in 90 minutes with a timer, weighted like the real exam. Includes flag-for-review and a question navigator, and shows no answers until you submit.
 - **Exam readiness checklist.** The game score uses only your **first answer to each card each day**, weighted 24 / 30 / 34 / 12 like the real exam. Because repeated practice inflates any game score (mine read 91% the same day I scored 45% on AWS's official practice set), booking also requires outside proof. All four must be checked:
