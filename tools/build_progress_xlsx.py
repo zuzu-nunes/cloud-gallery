@@ -27,7 +27,7 @@ red=Font(name=F,color='C0392B',bold=True)
 wb=Workbook()
 tp=wb.active;tp.title='Topics'
 tp['A1']='Topics: first-try accuracy and coverage';tp['A1'].font=title
-tp['A2']='Blue numbers come from Cloud Gallery (pulled 2026-09-29). Update them from the game and the bars and totals recalculate.';tp['A2'].font=muted
+tp['A2']='Blue numbers come from Cloud Gallery (pulled 2026-10-05). Update them from the game and the bars and totals recalculate.';tp['A2'].font=muted
 head(tp,4,['Task','Topic','Domain','Right on first try','Cards seen','Total cards','Accuracy','Coverage'])
 r=5
 for t,(ok,seen,tot) in D['topics'].items():
@@ -45,7 +45,7 @@ tp.freeze_panes='A5';tp.row_dimensions[4].height=30
 
 ws=wb.create_sheet('Dashboard',0)
 ws['A1']='CLF-C02 Exam Progress';ws['A1'].font=title
-ws['A2']='Data from Cloud Gallery, pulled 2026-09-29 (day 4). Blue numbers are inputs; everything else is calculated.';ws['A2'].font=muted
+ws['A2']='Data from Cloud Gallery, pulled 2026-10-05. Blue numbers are inputs; everything else is calculated.';ws['A2'].font=muted
 head(ws,4,['Domain','Exam weight','Right on first try','Cards seen','Total cards','Accuracy','Coverage'])
 doms=[(1,'Cloud Concepts',0.24),(2,'Security & Compliance',0.30),(3,'Technology & Services',0.34),(4,'Billing & Support',0.12)]
 for i,(k,n,w) in enumerate(doms):
@@ -61,17 +61,18 @@ for col in 'CDE':ws[f'{col}9']=f'=SUM({col}5:{col}8)';ws[f'{col}9'].font=bold
 bar(ws,'F5:F8');bar(ws,'G5:G8')
 ws.conditional_formatting.add('F5:F8',CellIsRule(operator='lessThan',formula=['0.7'],font=red))
 head(ws,11,['Book-the-exam checklist','Current','Target','Status','Progress to target'])
-checks=[('Predicted exam score','=SUMPRODUCT(B5:B8,F5:F8)/SUM(B5:B8)',0.8),('Share of cards seen','=D9/E9',0.9),("Latest full practice exam","='Practice exams'!C5",0.8)]
+checks=[('Game first-try score','=SUMPRODUCT(B5:B8,F5:F8)/SUM(B5:B8)',0.8),('In-game Mock exam','=0',0.8),('Share of cards seen','=D9/E9',0.9),("Outside practice exam","='Practice exams'!C5",0.8)]
 for i,(n,formula,tgt) in enumerate(checks):
     r=12+i
-    ws.cell(r,1,n).font=bold;c=ws.cell(r,2,formula);c.font=f() if i<2 else f(color='008000');c.number_format='0%'
+    ws.cell(r,1,n).font=bold;c=ws.cell(r,2,formula);c.font=f() if i in (0,2) else (inp if i==1 else f(color='008000'));c.number_format='0%'
+    if i==1:ws.cell(r,2).value=0;ws.cell(r,2).comment=Comment('Type your latest in-game Mock exam score here, for example 0.82 for 82%.','Claude')
     t=ws.cell(r,3,tgt);t.font=inp;t.number_format='0%'
     ws.cell(r,4,f'=IF(B{r}>=C{r},"Done","Not yet")').font=bold
     p=ws.cell(r,5,f'=IFERROR(MIN(1,B{r}/C{r}),0)');p.font=f();p.number_format='0%'
-bar(ws,'E12:E14')
-ws.conditional_formatting.add('D12:D14',CellIsRule(operator='equal',formula=['"Done"'],font=Font(name=F,color='1E7F55',bold=True)))
-ws['A15']='Book the exam only when all three say Done. The pass line on the real exam is about 70% (700 out of 1000).';ws['A15'].font=muted
-ws['A16']='The practice-exam row reads the newest entry on the Practice exams tab (cell C5). Add your day-5 Mock exam score there.';ws['A16'].font=muted
+bar(ws,'E12:E15')
+ws.conditional_formatting.add('D12:D15',CellIsRule(operator='equal',formula=['"Done"'],font=Font(name=F,color='1E7F55',bold=True)))
+ws['A17']='Book the exam only when all four say Done. The game score runs high because you see the same cards repeatedly, so the outside exam matters most. The pass line on the real exam is about 70% (700 out of 1000).';ws['A17'].font=muted
+ws['A18']='The practice-exam row reads the newest entry on the Practice exams tab (cell C5). Add your day-5 Mock exam score there.';ws['A18'].font=muted
 
 for col,w in zip('ABCDEFG',[30,13,16,12,16,16,16]):ws.column_dimensions[col].width=w
 ws.row_dimensions[4].height=30;ws.row_dimensions[11].height=30
@@ -79,8 +80,8 @@ ws.row_dimensions[4].height=30;ws.row_dimensions[11].height=30
 lg=wb.create_sheet('Daily log')
 lg['A1']='Predicted score over time';lg['A1'].font=title
 lg['A2']='Add a row after each study session (blue cells: date, checkpoint, predicted score, cards seen, short chart label). Copy the Pass line and Target formulas down, then extend the chart range.';lg['A2'].font=muted
-head(lg,4,['Date','Checkpoint','Predicted score','Cards seen (of 170)','Pass line (70%)','Your target (80%)','Chart label'])
-log=[('2026-09-27','Day 2, before break',0.69,95,'Day 2 AM'),('2026-09-27','Day 2, after break',0.75,123,'Day 2 PM'),('2026-09-28','Day 3, morning Quick matches',0.79,135,'Day 3 #1'),('2026-09-28','Day 3, Pricing + Governance',0.80,135,'Day 3 #2'),('2026-09-28','Day 3, Storage + AI/ML',0.83,147,'Day 3 #3'),('2026-09-28','Day 3, end of session',0.84,154,'Day 3 #4'),('2026-09-29','Day 4, cold Quick matches',0.88,154,'Day 4 #1'),('2026-09-29','Day 4, Databases + Governance + Pricing',0.92,154,'Day 4 #2')]
+head(lg,4,['Date','Checkpoint','Game first-try score','Cards seen','Pass line (70%)','Your target (80%)','Chart label'])
+log=[('2026-09-27','Day 2, before break',0.69,95,'Day 2 AM'),('2026-09-27','Day 2, after break',0.75,123,'Day 2 PM'),('2026-09-28','Day 3, morning Quick matches',0.79,135,'Day 3 #1'),('2026-09-28','Day 3, Pricing + Governance',0.80,135,'Day 3 #2'),('2026-09-28','Day 3, Storage + AI/ML',0.83,147,'Day 3 #3'),('2026-09-28','Day 3, end of session',0.84,154,'Day 3 #4'),('2026-09-29','Day 4, cold Quick matches',0.88,154,'Day 4 #1'),('2026-09-29','Day 4, Databases + Governance + Pricing',0.92,154,'Day 4 #2'),('2026-10-05','Back from trip: v2 game (197 cards) + first Choose-TWO drill',0.90,171,'Oct 5')]
 for i,(dt,cp,p,seen,lab) in enumerate(log):
     r=5+i
     lg.cell(r,1,dt).font=inp;lg.cell(r,2,cp).font=inp
@@ -98,7 +99,7 @@ def txt(sz,b=False,color='3A3F47'):
     cp=CharacterProperties(sz=sz*100,b=b,solidFill=color,latin=DFont(typeface='Arial'))
     return RichText(p=[Paragraph(pPr=ParagraphProperties(defRPr=cp),endParaRPr=cp)])
 def line_chart():
-    ch=LineChart();ch.title='Predicted exam score';ch.style=2;ch.height=11;ch.width=24
+    ch=LineChart();ch.title='Game first-try score (outside practice exam: 45% on Oct 1)';ch.style=2;ch.height=11;ch.width=24
     for col in (3,5,6):ch.add_data(Reference(lg,min_col=col,min_row=4,max_row=lend),titles_from_data=True)
     ch.set_categories(Reference(lg,min_col=7,min_row=5,max_row=lend))
     ch.y_axis.scaling.min=0.6;ch.y_axis.scaling.max=1.0;ch.y_axis.majorUnit=0.05;ch.y_axis.number_format='0%'
@@ -127,9 +128,12 @@ pe=wb.create_sheet('Practice exams')
 pe['A1']='Practice exams';pe['A1'].font=title
 pe['A2']='Newest result goes in row 5 (insert a row above it). The Dashboard checklist reads cell C5.';pe['A2'].font=muted
 head(pe,4,['Date','Source','Score','Questions'])
-for c,v in (('A5','2026-09-26'),('B5','Official Skill Builder practice question set (taken cold)'),('C5',0.5),('D5',20)):pe[c]=v;pe[c].font=inp
-pe['C5'].number_format='0%'
-pe['A7']='Next: the Cloud Gallery Mock exam on day 5 (65 questions, 90 minutes). Target 80% or higher.';pe['A7'].font=muted
+rows=[('2026-10-01','Official Skill Builder practice question set (retake; reviewed afterward)',0.45,20),('2026-09-26','Official Skill Builder practice question set (taken cold)',0.5,20)]
+for i,(dt,src,sc,q) in enumerate(rows):
+    r=5+i
+    for col,v in ((1,dt),(2,src),(3,sc),(4,q)):x=pe.cell(r,col,v);x.font=inp
+    pe.cell(r,3).number_format='0%'
+pe['A8']='Next outside check: a fresh exam you have not reviewed (for example Tutorials Dojo). Target 80% or higher.';pe['A8'].font=muted
 for col,w in zip('ABCD',[12,52,10,11]):pe.column_dimensions[col].width=w
 wb.calculation=CalcProperties(fullCalcOnLoad=True)
 out=sys.argv[2] if len(sys.argv)>2 else 'CLF-C02 Progress.xlsx'
